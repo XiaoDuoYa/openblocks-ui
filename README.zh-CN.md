@@ -6,6 +6,12 @@
 
 项目参考 [OpenAI 的 Intelligent UI 工程文章](https://openai.com/index/how-we-built-intelligent-ui/)，由 OpenBlocks UI 独立实现，与 OpenAI 无隶属关系。
 
+<p>
+  <a href="https://github.com/XiaoDuoYa/openblocks-ui/releases/latest"><img src="docs/media/button-extension.svg" alt="获取浏览器扩展" height="44"></a>
+  <a href="https://openblocks.heyxiaoduo.xyz/?lang=zh"><img src="docs/media/button-demo.svg" alt="在线体验" height="44"></a>
+  <a href="#开发者接入"><img src="docs/media/button-sdk.svg" alt="开发者 SDK" height="44"></a>
+</p>
+
 ---
 
 > [!TIP]
