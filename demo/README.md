@@ -1,6 +1,6 @@
 # OpenBlocks chat demo
 
-This is a reference client for the SDK. It adapts [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo) v0.1.4 under the [original MIT license](LICENSE). See [the upstream description](UPSTREAM.md) for the original project. OpenBlocks UI is independent of DeepSeek.
+This is a reference client for the SDK. It adapts [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo) v0.1.4 whose original code keeps its [MIT license](LICENSE). OpenBlocks UI additions use [MITNC-1.0](LICENSING.md). See [the upstream description](UPSTREAM.md) for the original project. OpenBlocks UI is independent of DeepSeek.
 
 From the parent directory run `npm ci` and `npm run dev`. For an offline build use `npm run build:all` and open `demo/dist/index.html`. The [release ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/latest) includes the build.
 

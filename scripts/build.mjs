@@ -26,6 +26,7 @@ const css = (
     minify: true,
   })
 ).code
+const licenseBanner = '/*!\n' + text('LICENSE').trim() + '\nSee also THIRD_PARTY_NOTICES.txt.\n*/'
 const config = {
   bundle: true,
   target: 'es2022',
@@ -37,6 +38,7 @@ const config = {
 const worker = await build({
   ...config,
   entryPoints: ['src/runtime/worker.ts'],
+  banner: { js: licenseBanner },
   format: 'iife',
   external: ['fs'],
   outfile: 'dist/worker.js',
@@ -66,6 +68,7 @@ const sdk = await build({
 await build({
   ...config,
   entryPoints: ['src/browser.ts'],
+  banner: { js: licenseBanner },
   outfile: 'dist/browser.js',
   globalName: 'OpenBlocksUI',
   format: 'iife',

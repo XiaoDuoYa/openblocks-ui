@@ -84,7 +84,9 @@ export const createConfig = ({
     new rspack.DefinePlugin({ __API_ORIGIN__: JSON.stringify(apiOrigin) }),
     new rspack.CopyRspackPlugin({
       patterns: [
-        { from: path.resolve(root, 'LICENSE'), to: 'LICENSE', toType: 'file' },
+        { from: path.resolve(root, '../LICENSE'), to: 'LICENSE', toType: 'file' },
+        { from: path.resolve(root, '../NOTICE'), to: 'NOTICE', toType: 'file' },
+        { from: path.resolve(root, 'LICENSE'), to: 'LICENSE.DeepSeek', toType: 'file' },
         { from: path.resolve(root, '../artifacts/internal/demo-notices.txt'), to: 'THIRD_PARTY_NOTICES.txt', toType: 'file' }
       ],
     }),

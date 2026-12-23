@@ -62,6 +62,7 @@ export function systemForChat(original = '', enabled = true) {
 }
 `,
     'openblocks/sample.md': own('examples/counter.md'),
+    'openblocks/LICENSE': own('LICENSE'),
   }
   if (framework === 'react') {
     files['openblocks/Answer.' + (detected.typescript ? 'tsx' : 'jsx')] = `'use client'
@@ -87,6 +88,7 @@ export function attachAnswer(container${detected.typescript ? ': HTMLElement' : 
     for (const suffix of ['integrate', 'generate', 'troubleshoot']) {
       const file = 'skills/openblocks-' + suffix + '/SKILL.md'
       files['.agents/' + file] = own(file)
+      files['.agents/skills/openblocks-' + suffix + '/LICENSE'] = own('LICENSE')
     }
   const changes = Object.entries(files).map(([file, body]) => {
     const parts = file.split('/')

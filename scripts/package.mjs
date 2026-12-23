@@ -26,6 +26,9 @@ function archive(label, base, required) {
   const file = 'openblocks-ui-' + label + '-' + version + '.zip'
   const bytes = zipSync(collect(base), { level: 9, mtime: new Date(2020, 0, 1) })
   const check = unzipSync(bytes)
+  if (!readFileSync('LICENSE').equals(check.LICENSE)) throw Error('Wrong project license in ' + label)
+  if (label === 'demo' && !readFileSync('demo/LICENSE').equals(check['LICENSE.DeepSeek']))
+    throw Error('Missing upstream notice')
   for (const filename of [...required, 'LICENSE', 'THIRD_PARTY_NOTICES.txt'])
     if (!check[filename]?.length) throw Error('Missing ' + filename)
   writeFileSync(out + '/' + file, bytes)
@@ -39,7 +42,7 @@ archive('extension', 'extension/dist', [
   'content.js',
   'background.js',
 ])
-archive('demo', 'demo/dist', ['index.html'])
+archive('demo', 'demo/dist', ['index.html', 'LICENSE.DeepSeek'])
 const [pack] = JSON.parse(
   execFileSync(
     process.execPath,
@@ -55,6 +58,9 @@ const [pack] = JSON.parse(
   ),
 )
 for (const key of [
+  'LICENSE',
+  'NOTICE',
+  'src/components/LICENSE',
   'dist/cli.js',
   'dist/worker.js',
   'dist/browser.js',

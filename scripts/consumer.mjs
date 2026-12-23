@@ -27,6 +27,9 @@ try {
   )
   assert.ok(existsSync(join(temp, 'node_modules/.bin/openblocks-ui')))
   assert.equal(cli('doctor').installed, version)
+  assert.ok(
+    readFileSync(join(temp, 'node_modules/openblocks-ui/LICENSE')).equals(readFileSync('LICENSE')),
+  )
   assert.equal(cli('init', '--skills', '--yes').framework, 'dom')
   assert.equal(cli('validate', 'openblocks/sample.md').blocks, 2)
   assert.equal(cli('test').interaction, 'passed')

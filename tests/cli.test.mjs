@@ -28,7 +28,7 @@ test('preview, idempotent init, adapters and safe removal', (t) => {
   assert.equal(run('init --skills').applied, false)
   assert.ok(!existsSync(join(root, 'openblocks')))
   const result = run('init --yes --skills')
-  assert.equal(result.changes.length, 6)
+  assert.equal(result.changes.length, 10)
   assert.equal(result.applied, true)
   const adapter = join(root, 'openblocks/Answer.tsx')
   assert.match(readFileSync(adapter, 'utf8'), /openblocks-ui\/react/)

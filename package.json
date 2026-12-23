@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Streaming, sandboxed interactive answers for chat applications",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "workspaces": [
     "demo"
   ],
