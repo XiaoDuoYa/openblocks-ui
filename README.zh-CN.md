@@ -3,7 +3,7 @@
 > **复刻 GPT 的 Intelligent UI 体验。**<br>在 Markdown 正文中生成可交互的界面，支持流式渲染和跨区域状态共享。
 
 > [!IMPORTANT]
-> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[English demo](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>**连接自己的模型**　新对话 → 连接模型 → 填写密钥。
+> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[English demo](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>**自己的模型**　新对话 → 连接模型
 
 | 你想做什么 | 从这里开始 |
 | :--- | :--- |

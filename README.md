@@ -5,12 +5,12 @@
 Stream Markdown and interactive components together. Share state across one reply.
 
 > [!IMPORTANT]
-> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[Live demo ↗](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>**连接自己的模型**　新对话 → 连接模型 → 填写密钥。<br>**Bring your own model**　New chat → Connect model.
+> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[Live demo ↗](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>**自己的模型**　新对话 → 连接模型<br>**Your API**　New chat → Connect model
 
 | Get started | 快速上手 |
 | :--- | :--- |
 | 🧩 [Extension](#browser-extension) | [下载扩展](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-extension-0.2.0.zip) · [安装教程](README.zh-CN.md#浏览器扩展) |
-| 🛠 [Developer SDK](#developer-sdk) | [接入应用](README.zh-CN.md#开发者接入) · [复制 Agent 指令](README.zh-CN.md#交给编程-agent) |
+| 🛠 [SDK](#developer-sdk) | [接入应用](README.zh-CN.md#开发者接入) · [Agent 指令](README.zh-CN.md#交给编程-agent) |
 | 📖 [Offline demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-demo-0.2.0.zip) | [中文文档](README.zh-CN.md) · [模型设置](README.zh-CN.md#连接模型) |
 
 ## Try it · 动手试试
