@@ -7,8 +7,14 @@
     "jsx": "react-jsx",
     "noEmit": true,
     "isolatedModules": true,
-    "lib": ["DOM", "DOM.Iterable", "ESNext"],
-    "types": ["node"],
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ESNext"
+    ],
+    "types": [
+      "node"
+    ],
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
     "noUnusedLocals": true,
@@ -16,7 +22,12 @@
     "noImplicitAny": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,
-    "useUnknownInCatchVariables": true
+    "useUnknownInCatchVariables": true,
+    "allowImportingTsExtensions": true
   },
-  "include": ["src", "rspack.config.ts"]
+  "include": [
+    "src",
+    "rspack.config.ts",
+    "rspack.fixture.ts"
+  ]
 }

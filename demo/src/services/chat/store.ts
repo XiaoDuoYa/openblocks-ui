@@ -12,6 +12,8 @@ import {
   useUploads,
 } from '../attachments.js'
 import { useSettings } from '../settings.js'
+import { withOpenBlocks } from 'openblocks-ui/prompt'
+import { useBlocks, showGallery } from '../../openblocks/state.js'
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
 import * as db from './db.js'
 import {
@@ -448,6 +450,7 @@ export const replaceHistory = async (write: () => Promise<void>): Promise<number
 }
 
 export const newChat = () => {
+  showGallery(false)
   if (!get().importingHistory) {
     set({ activeId: null })
     trimSessionCache()
@@ -990,6 +993,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
     titleRequests.add(controller)
   }
   set((state) => ({ streaming: { ...state.streaming, [sessionId]: controller } }))
+  const system = useBlocks.getState().enabled ? withOpenBlocks(SYSTEM_PROMPT) : SYSTEM_PROMPT
   let reply = initial
   let frame = 0
   const flush = () => {
@@ -1025,7 +1029,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           useSettings.getState().apiKey ?? '',
           {
             model: initial.model ?? MODEL,
-            system: SYSTEM_PROMPT,
+            system,
             messages,
             thinking: { type: initial.thinking ? 'enabled' : 'disabled' },
             safety_check: SAFETY_CHECK,

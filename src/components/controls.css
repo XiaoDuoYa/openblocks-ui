@@ -337,8 +337,8 @@
   height: 26px;
   border: 0;
   accent-color: var(--accent);
-  background: linear-gradient(to right, var(--accent) var(--filled), var(--line) var(--filled)) no-repeat
-    center / 100% 4px;
+  background: linear-gradient(to right, var(--accent) var(--filled), var(--line) var(--filled))
+    no-repeat center / 100% 4px;
   cursor: pointer;
 }
 .ui-slider input::-webkit-slider-thumb {
@@ -583,4 +583,50 @@
   align-items: center;
   justify-content: center;
   color: var(--on-brand);
+}
+
+.ui-btn.ui-chip {
+  padding: 5px 14px;
+  min-height: 32px;
+  border-radius: 24px;
+  font-weight: 550;
+  background: transparent;
+}
+.ui-btn.ui-chip[aria-pressed='true'] {
+  background: var(--brand);
+  color: var(--on-brand);
+  border-color: var(--brand);
+}
+.ui-slider[data-compact='true'] > div:first-child,
+.ui-slider[data-compact='true'] button {
+  display: none;
+}
+.ui-slider[data-compact='true'] {
+  --accent: var(--ink);
+}
+.ui-slider[data-compact='true'] input::-webkit-slider-thumb {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  width: 22px;
+  height: 22px;
+  box-shadow: 0 1px 7px #0002;
+}
+.ui-metric[data-large='true'] strong {
+  font-size: clamp(26px, 5cqw, 34px);
+  font-weight: 560;
+  letter-spacing: -0.04em;
+}
+.ui-panel {
+  --ui-gap: 16px;
+  padding: clamp(16px, 3.2cqw, 23px);
+  border-radius: 17px;
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.ui-cloud {
+  border-radius: 14px;
+  touch-action: none;
+  cursor: grab;
+}
+.ui-cloud:active {
+  cursor: grabbing;
 }

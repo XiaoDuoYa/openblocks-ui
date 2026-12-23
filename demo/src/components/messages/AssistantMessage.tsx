@@ -1,6 +1,10 @@
 import { useTranslate } from '../../i18n/index.js'
 import clsx from 'clsx'
 import { memo } from 'react'
+import { OpenBlocks } from 'openblocks-ui/react'
+import { useBlocks } from '../../openblocks/state.js'
+import { useTheme } from '../../app/theme.js'
+import { useSettings } from '../../services/settings.js'
 import { IconRefreshOutline16, IconWarningOutline16 } from '../base/icons.js'
 import { describeReply } from '../../services/chat/describe.js'
 import { canContinueReply } from '../../services/chat/reply.js'
@@ -44,6 +48,9 @@ export const AssistantMessage = memo(function AssistantMessage({
   onSelectVersion: SelectMessageVersion
 }) {
   const t = useTranslate()
+  const enabled = useBlocks(state=>state.enabled)
+  const theme=useTheme()
+  const locale=useSettings(state=>state.locale)
   const view = useReplyView(message, streaming)
   const panelEntry = useSearchPanel((state) => state.entry)
   const notice = streaming ? null : describeReply(message)
@@ -66,7 +73,16 @@ export const AssistantMessage = memo(function AssistantMessage({
           hasResponse={!!responseText}
         />
       )}
-      {answer ? (
+      {answer && enabled ? (
+        <OpenBlocks messageId={message.id} content={answer.markdown} streaming={streaming}
+          theme={theme} locale={locale} className="ob-answer"
+          renderMarkdown={(text, index)=><Markdown
+            className="ds-assistant-message-main-content"
+            content={text} loading={streaming}
+            cacheKey={message.id+'-'+index}
+            disableLink={false} sources={view.sources}/>}
+        />
+      ) : answer ? (
         <Markdown
           className="ds-assistant-message-main-content"
           content={answer.markdown}

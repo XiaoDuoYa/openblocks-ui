@@ -1,0 +1,246 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+import { PNG } from 'pngjs'
+import { server, integration } from './fixture.mjs'
+import { extensionTest } from './extension.mjs'
+
+const staticDemo = pathToFileURL(resolve('demo/dist/index.html')).href
+async function sdk(browser, site) {
+  const page = await browser.newPage({ viewport: { width: 370, height: 820 } })
+  page.setDefaultTimeout(6500)
+  const errors = [],
+    called = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('request', (req) => {
+    if (!req.url().startsWith(site.url + '/')) called.push(req.url())
+  })
+  await page.goto(site.url + '/host')
+  const frame = page.frameLocator('#host iframe').first()
+  const begin =
+    'Hello\n\n\x60\x60\x60openblocks\nconst [name,setName]=useState(""); const [n,set]=useValue("n",2);return <Stack><Input label="Name" value={name} onChange={setName}/><Button onClick={()=>set(x=>x+1)}>More {n}</Button>'
+  await page.evaluate((source) => {
+    window.check = { errors: [], states: [] }
+    window.ui = OpenBlocksUI.mount(document.querySelector('main'), {
+      messageId: 'A',
+      locale: 'en',
+      workerURL: '/worker.js',
+      onState: (s) => check.states.push(s),
+      onError: (e, id) => check.errors.push({ e, id }),
+      components: { Greet: 'return <b>Hello {props.name}</b>' },
+    })
+    ui.update('Pure **Markdown**')
+    if (document.querySelector('iframe') || !document.querySelector('strong'))
+      throw Error('Unexpected plain-text render')
+    ui.update(source, { streaming: true })
+  }, begin)
+  await frame.getByRole('button', { name: 'More 2' }).click()
+  await frame.getByText('More 3').waitFor()
+  const field = frame.getByRole('textbox', { name: 'Name' })
+  await field.fill('Jess')
+  await field.press('ArrowLeft')
+  await page.evaluate(() => {
+    window.original = document.querySelector('iframe')
+    window.input = original.contentDocument.querySelector('input')
+    for (const text of [
+      '<Greet na',
+      'me={name}/>',
+      '</Stack>',
+      '\n\x60\x60\x60\nMore text\n',
+      '\x60\x60\x60openblocks\n',
+      'const [n]=useValue("n",2);return <b>{n*4}</b>\n\x60\x60\x60',
+    ])
+      ui.append(text)
+    ui.finish()
+  })
+  await frame.getByText('Hello Jess').waitFor()
+  await page.frameLocator('iframe').last().getByText('12', { exact: true }).waitFor()
+  const state = await page.evaluate(() => ({
+    same:
+      original === document.querySelector('iframe') &&
+      input === original.contentDocument.querySelector('input'),
+    focus: input === original.contentDocument.activeElement,
+    cursor: input.selectionStart,
+    sandbox: original.getAttribute('sandbox'),
+    errors: check.errors,
+  }))
+  assert.deepEqual(state, {
+    same: true,
+    focus: true,
+    cursor: 3,
+    sandbox: 'allow-same-origin',
+    errors: [],
+  })
+  await page.evaluate(() => ui.appearance({ theme: 'dark', palette: { accent: '#22dd88' } }))
+  assert.equal(
+    await field.evaluate((e) => getComputedStyle(e).getPropertyValue('--accent').trim()),
+    '#22dd88',
+  )
+  await page.evaluate((src) => ui.update(src, { messageId: 'B', streaming: true }), begin)
+  await frame.getByText('More 2').waitFor()
+  assert.equal(await field.inputValue(), '')
+  await page.evaluate(() => ui.finish())
+  await page.getByText('This interactive section could not run.').waitFor()
+  await page.evaluate(() => {
+    ui.update(
+      '\x60\x60\x60openblocks\n<Stack><img src="https://example.invalid/tracker" alt="Description"/><input type="password" /></Stack>\n\x60\x60\x60',
+      { messageId: 'C' },
+    )
+  })
+  await frame.getByText('Description').waitFor()
+  assert.equal(await frame.locator('input').getAttribute('type'), 'text')
+  assert.equal(await frame.locator('img').count(), 0)
+  await page.evaluate(() =>
+    ui.update('\x60\x60\x60openblocks\n<script>alert(1)</script>\n\x60\x60\x60', { messageId: 'E' }),
+  )
+  await page.waitForFunction(() => check.errors.some((x) => x.e === 'Unsupported element'))
+  await page.evaluate(() => {
+    ui.dispose()
+    ui.dispose()
+  })
+  assert.equal(await page.locator('iframe').count(), 0)
+  assert.deepEqual(errors, [])
+  assert.deepEqual(called, [])
+  await page.close()
+  console.log(
+    '✓ DOM SDK · strict worker CSP, streamed focus, custom component, theme, message reset, fallback, disposal',
+  )
+}
+async function gallery(browser) {
+  const page = await browser.newPage({
+    locale: 'zh-CN',
+    colorScheme: 'light',
+    viewport: { width: 1090, height: 960 },
+  })
+  page.setDefaultTimeout(6500)
+  const issues = [],
+    requests = []
+  page.on('pageerror', (e) => issues.push(e.message))
+  await page.route(/^https?:/, (route) => {
+    requests.push(route.request().url())
+    return route.abort()
+  })
+  await page.goto(staticDemo)
+  const choose = async (id) => {
+    await page.locator('[data-choose=' + id + ']').click()
+    await page.locator('[data-example=' + id + ']').waitFor()
+    await page.frameLocator('iframe').first().locator('#ob-root > *').first().waitFor()
+  }
+  const a = page.frameLocator('iframe').first(),
+    b = page.frameLocator('iframe').last()
+  const fits = async () => {
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    )
+    const broken = await page.locator('iframe').evaluateAll((frames) =>
+      frames.flatMap((f) => {
+        const doc = f.contentDocument
+        const height = doc.querySelector('#ob-root')?.getBoundingClientRect().height
+        const overflow =
+          doc.body.scrollWidth > f.clientWidth + 1 || !height || Math.abs(f.clientHeight - height) > 1
+        return overflow ? [[f.clientWidth, doc.body.scrollWidth, f.clientHeight, height]] : []
+      }),
+    )
+    assert.deepEqual(broken, [])
+    assert.ok(
+      await page.locator('.ob-history').evaluate((host) => host.scrollWidth <= host.clientWidth + 1),
+    )
+  }
+  await choose('shapes')
+  const cloud = a.locator('svg.ui-cloud')
+  await cloud.locator('path[d*="M"]').first().waitFor({ state: 'attached' })
+  const bitmap = PNG.sync.read(await cloud.screenshot())
+  let lit = 0
+  for (let i = 0; i < bitmap.data.length; i += 4)
+    if (bitmap.data[i + 1] > 95 || bitmap.data[i] > 95) lit++
+  assert.ok(lit > 1000, 'Point cloud must paint visible particles')
+  await a.getByText('暂停').click()
+  const points = () =>
+    cloud.locator('path').evaluateAll((paths) => paths.map((n) => n.getAttribute('d')).join(''))
+  const previous = await points()
+  await cloud.press('ArrowRight')
+  await page.waitForTimeout(100)
+  assert.notEqual((await points()) === previous, true)
+  await a.getByText('三叶结').click()
+  await a.getByText('银河').click()
+  await page.locator('[data-action=source]').click()
+  await page.locator('pre.ob-original').filter({ hasText: 'PointCloud' }).waitFor()
+  await page.locator('[data-action=source]').click()
+  await fits()
+  await choose('skyline')
+  await b.getByText('去看星星').click()
+  await a.getByText('星鲸来了。').waitFor()
+  await a.getByText('22:00').waitFor()
+  assert.ok((await a.locator('animateTransform').count()) >= 2)
+  await b.getByRole('switch').first().click()
+  await a.getByText('夜幕降临').waitFor()
+  await fits()
+  await choose('workshop')
+  await b.getByRole('slider').press('ArrowRight')
+  await a.getByText('¥385', { exact: true }).waitFor()
+  await a.getByRole('switch').click()
+  await a.getByText('−¥115', { exact: true }).waitFor()
+  await b.getByText('还差 1 人回本。').waitFor()
+  await a.getByRole('slider').first().press('Home')
+  await b.getByText(/满座也无法回本/).waitFor()
+  await fits()
+  await choose('light')
+  await a.getByText('玻璃', { exact: true }).click()
+  await a.getByText('41.8°').waitFor()
+  await a.getByRole('slider').press('End')
+  await a.getByText('全反射', { exact: true }).waitFor()
+  const box = await a.locator('.ui-scene').boundingBox()
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.8)
+  await a.getByText('折射', { exact: true }).waitFor()
+  await fits()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.getByRole('button', { name: '切换主题' }).click()
+  await choose('study')
+  await a.getByRole('checkbox').first().check()
+  await a.getByText('25%', { exact: true }).waitFor()
+  await a.getByText('均衡复习').click()
+  await a.getByText('20%', { exact: true }).waitFor()
+  for (const topic of ['P4', 'M2', 'S1', 'PH2', 'PH3'])
+    await a.getByRole('button', { name: topic, exact: true }).click()
+  await a.getByText('选择一个科目，开始安排时间。').waitFor()
+  await a.getByText('重置').click()
+  await a.getByText('45 分钟', { exact: true }).first().waitFor()
+  await fits()
+  await page.getByRole('button', { name: 'Language' }).click()
+  await a.getByText('Study planner').waitFor()
+  await a.getByRole('slider').press('End')
+  await a.getByText(/300/).first().waitFor()
+  await fits()
+  await page.setViewportSize({ width: 320, height: 760 })
+  for (const name of ['workshop', 'skyline', 'light', 'shapes', 'study']) {
+    await choose(name)
+    await b.locator('#ob-root > *').first().waitFor()
+    await fits()
+  }
+  await page.locator('[data-action=replay]').click()
+  await page.locator('[data-action=replay]').filter({ hasText: 'Finish' }).waitFor()
+  await a.getByRole('slider').waitFor()
+  await a.getByRole('slider').press('ArrowRight')
+  await page.locator('[data-action=replay]').filter({ hasText: 'Replay' }).waitFor()
+  await a.getByText(/185/).first().waitFor()
+  await fits()
+  assert.deepEqual(requests, [])
+  assert.deepEqual(issues, [])
+  console.log(
+    '✓ Offline chat · real pixels, 3D rotation, shared night sky, budgeting, physics, planner, replay, both languages, 320–1090px',
+  )
+  await page.close()
+}
+const browser = await chromium.launch({ channel: 'chromium', headless: true })
+const site = await server()
+try {
+  console.log('Chromium', browser.version())
+  await sdk(browser, site)
+  await gallery(browser)
+  await integration(browser, site)
+} finally {
+  site.stop()
+  await browser.close()
+}
+await extensionTest()

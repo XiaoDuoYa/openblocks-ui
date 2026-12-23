@@ -117,7 +117,8 @@ export function PointCloud({
       const t = animate && since ? Math.min(1, Math.max(0, (now - since) / 1050)) : 1
       if (since) {
         const fraction = t * t * (3 - 2 * t)
-        for (let j = 0; j < next.length; j++) displayed[j] = start[j]! + (next[j]! - start[j]!) * fraction
+        for (let j = 0; j < next.length; j++)
+          displayed[j] = start[j]! + (next[j]! - start[j]!) * fraction
         if (t === 1) since = 0
       }
       const factor = height * 0.445 * limit(cfg.zoom, 0.25, 3, 1)
@@ -141,7 +142,7 @@ export function PointCloud({
         if (!r || u < 0 || u > width || v < 0 || v > height) continue
         const bin = r < 0.87 ? 0 : r < 1.45 ? 1 : 2
         const color = Math.round(displayed[i + 3]! * (shades - 1))
-        batches[bin * shades + color] += 'M' + Math.round(u * 2) + ' ' + Math.round(v * 2) + 'h0'
+        batches[bin * shades + color] += 'M' + Math.round(u * 2) + ' ' + Math.round(v * 2) + 'h.05'
       }
       for (const [i, path] of paths.entries()) path.setAttribute('d', batches[i]!)
       if (speed || period || since) schedule()
@@ -214,16 +215,16 @@ export function PointCloud({
     <svg
       role="img"
       aria-label={typeof label === 'string' ? label : undefined}
-      tabIndex={0}
+      tabindex={0}
       ref={ref}
       className="ui-cloud"
       width="100%"
       viewBox={'0 0 ' + width + ' ' + height}
       style={{ display: 'block', height: 'auto', backgroundColor: hex(bg) ? bg : '#080f20' }}
     >
-      <g id={id} strokeLinecap="round" fill="none" transform="scale(.5)">
+      <g id={id} stroke-linecap="round" fill="none" transform="scale(.5)">
         {Array.from({ length: sizes }, (_, i) => (
-          <g key={i} strokeWidth={[2.2, 3.8, 6.4][i]} opacity={[0.48, 0.78, 1][i]}>
+          <g key={i} stroke-width={[2.2, 3.8, 6.4][i]} opacity={[0.48, 0.78, 1][i]}>
             {palette.map((color, k) => (
               <path key={k} stroke={color} />
             ))}

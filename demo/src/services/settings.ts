@@ -7,7 +7,7 @@ export type Locale = 'zh-CN' | 'en-US'
 /** 主题偏好；默认跟随系统 */
 export type ThemePreference = 'light' | 'dark' | 'system'
 
-/** 本机设置，存 localStorage：API Key、语言、主题、位置、朗读音色、深度思考与智能搜索开关、侧边栏收起状态 */
+/** API Key 仅存于当前页内存，展示偏好可在本机保留。 */
 type Settings = {
   apiKey: string | null
   locale: Locale
@@ -20,14 +20,13 @@ type Settings = {
 }
 
 const KEYS = {
-  apiKey: 'chat-demo:api-key',
-  locale: 'chat-demo:locale',
-  location: 'chat-demo:location',
-  themePreference: 'chat-demo:theme-preference',
-  ttsVoice: 'chat-demo:tts-voice',
-  thinking: 'chat-demo:thinking',
-  search: 'chat-demo:search',
-  siderCollapsed: 'chat-demo:sider-collapsed',
+  locale: 'openblocks-chat:locale',
+  location: 'openblocks-chat:location',
+  themePreference: 'openblocks-chat:theme-preference',
+  ttsVoice: 'openblocks-chat:tts-voice',
+  thinking: 'openblocks-chat:thinking',
+  search: 'openblocks-chat:search',
+  siderCollapsed: 'openblocks-chat:sider-collapsed',
 } as const
 
 const read = (key: string) => {
@@ -88,14 +87,14 @@ const initialThemePreference = (): ThemePreference => {
 const initialTtsVoice = (): TtsVoice => (read(KEYS.ttsVoice) === 'tide' ? 'tide' : 'stella')
 
 export const useSettings = create<Settings>(() => ({
-  apiKey: read(KEYS.apiKey),
+  apiKey: null,
   locale: initialLocale(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
   ttsVoice: initialTtsVoice(),
   thinking: read(KEYS.thinking) === 'true',
   search: read(KEYS.search) === 'true',
-  siderCollapsed: read(KEYS.siderCollapsed) === 'true',
+  siderCollapsed: read(KEYS.siderCollapsed) !== 'false',
 }))
 
 export const setLocale = (locale: Locale) => {
@@ -120,7 +119,6 @@ export const setTtsVoice = (ttsVoice: TtsVoice) => {
 }
 
 export const setApiKey = (apiKey: string | null) => {
-  write(KEYS.apiKey, apiKey)
   useSettings.setState({ apiKey })
 }
 

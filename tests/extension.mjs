@@ -1,0 +1,178 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { resolve, join } from 'node:path'
+import { mkdtempSync, readFileSync, cpSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
+
+const site = 'chat.deepseek.com'
+const source =
+  '// @openblocks\nconst [x,set]=useValue("amount",3)\nreturn <Stack><Slider label="Quantity" value={x} onChange={set}/><Button onClick={()=>set(n=>n+1)}>Plus</Button></Stack>'
+const second = 'const [x]=useValue("amount",3);return <Metric label="Total" value={x*2}/>'
+const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+const fixture = `<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>body{font:16px/1.6 system-ui;max-width:580px;margin:36px auto;color:#202027}textarea{width:500px;height:130px;margin-top:65px}pre{white-space:pre-wrap}</style></head><body>
+<div data-role="user" class="ds-message--user"><div class="ds-markdown"><pre><code class="language-openblocks">return &lt;b&gt;Never run&lt;/b&gt;</code></pre></div></div>
+<div class="ds-message"><div class="ds-markdown" id="answer">
+Try it here.<div class="md-code-block"><pre><code>${escape(source)}</code></pre></div>
+The total updates with the slider.<pre><code class="language-openblocks">${escape(second)}</code></pre>
+<pre><code class="language-js">let example = 42</code></pre></div></div>
+<form><textarea id="chat-input"></textarea><button type="submit" data-testid="send-button">Send</button></form><output></output>
+<script>
+const area=document.querySelector('textarea')
+let state=''
+function capture(e){e.preventDefault();document.querySelector('output').textContent=state}
+area.addEventListener('input',()=>state=area.value)
+area.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey)capture(e)})
+document.querySelector('form').addEventListener('submit',capture)
+</script></body></html>`
+
+export async function extensionTest() {
+  const temp = mkdtempSync(join(tmpdir(), 'openblocks-extension-'))
+  // Grant fixture origins in this disposable profile only, instead of
+  // automating Chrome's site permission dialog. The shipped bundle is unchanged.
+  const dir = join(temp, 'test-extension')
+  cpSync(resolve('extension/dist'), dir, { recursive: true })
+  const manifest = JSON.parse(readFileSync(dir + '/manifest.json', 'utf8'))
+  assert.deepEqual(manifest.permissions.sort(), ['activeTab', 'scripting', 'storage'])
+  assert.equal(manifest.host_permissions, undefined)
+  assert.equal(manifest.content_scripts, undefined)
+  assert.equal(manifest.optional_host_permissions.length, 4)
+  manifest.host_permissions = manifest.optional_host_permissions
+  delete manifest.optional_host_permissions
+  writeFileSync(dir + '/manifest.json', JSON.stringify(manifest))
+  const browser = await chromium.launchPersistentContext(join(temp, 'profile'), {
+    channel: 'chromium',
+    headless: true,
+    locale: 'en-US',
+    args: [
+      '--disable-background-networking',
+      '--disable-extensions-except=' + dir,
+      '--load-extension=' + dir,
+    ],
+  })
+  browser.setDefaultTimeout(6000)
+  const errors = []
+  try {
+    const worker = browser.serviceWorkers()[0] || (await browser.waitForEvent('serviceworker'))
+    const id = new URL(worker.url()).host
+    const page = await browser.newPage()
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => {
+      if (m.type() === 'error') console.warn('Fixture:', m.text().slice(0, 200))
+    })
+    await browser.route(/^https?:/, (route) =>
+      route.fulfill({ contentType: 'text/html; charset=utf-8', body: fixture }),
+    )
+    await page.goto('https://' + site + '/fixture')
+    assert.equal(await page.locator('iframe').count(), 0)
+    const configure = async (mode, enabled = true, host = site) =>
+      worker.evaluate(
+        async ({ host, enabled, mode }) => {
+          const id = 'ob-' + host.replaceAll('.', '-')
+          if (enabled && !(await chrome.scripting.getRegisteredContentScripts({ ids: [id] })).length)
+            await chrome.scripting.registerContentScripts([
+              { id, js: ['content.js'], matches: ['https://' + host + '/*'], runAt: 'document_idle' },
+            ])
+          await chrome.storage.local.set({ ['ob:' + host]: { mode, enabled } })
+        },
+        { host, enabled, mode },
+      )
+    await configure('manual')
+    await page.reload()
+    const textarea = page.locator('textarea'),
+      button = page.locator('[data-openblocks-prompt] button')
+    await button.waitFor()
+    assert.equal(await page.locator('[data-openblocks-extension]').count(), 2)
+    const first = page.frameLocator('[data-openblocks-extension] iframe').first()
+    const last = page.frameLocator('[data-openblocks-extension] iframe').last()
+    await first.getByText('Plus').click()
+    await last.getByText('8', { exact: true }).waitFor()
+    const raw = page.locator('#answer .md-code-block')
+    assert.ok(await raw.isHidden())
+    await page.getByText('Source', { exact: true }).first().click()
+    assert.ok(await raw.isVisible())
+    await page.getByText('Preview', { exact: true }).click()
+    await raw.evaluate((e) => e.replaceWith(e.cloneNode(true)))
+    await first.getByText('Plus').click()
+    await last.getByText('10', { exact: true }).waitFor()
+    await textarea.fill('How many?')
+    await button.click()
+    assert.match(await textarea.inputValue(), /^How many\?\n\n\[OpenBlocks v1\]/)
+    assert.equal(await page.locator('output').textContent(), '')
+    await button.click()
+    assert.equal(await textarea.inputValue(), 'How many?')
+    await textarea.press('Enter')
+    assert.equal(await page.locator('output').textContent(), 'How many?')
+    await configure('auto')
+    await button.filter({ hasText: 'Auto' }).waitFor()
+    await textarea.fill('Change the inputs')
+    await textarea.press('Shift+Enter')
+    assert.doesNotMatch(await textarea.inputValue(), /OpenBlocks/)
+    await textarea.press('Enter')
+    assert.equal((await page.locator('output').textContent()).split('[OpenBlocks v1]').length, 2)
+    await page.getByRole('button', { name: 'Send' }).click()
+    assert.equal((await page.locator('output').textContent()).split('[OpenBlocks v1]').length, 2)
+    await textarea.fill('Estimate')
+    await page.getByRole('button', { name: 'Send' }).click()
+    assert.match(await page.locator('output').textContent(), /^Estimate\n\n\[OpenBlocks v1\]/)
+    await configure('render')
+    await button.waitFor({ state: 'detached' })
+    await textarea.fill('Regular')
+    await textarea.press('Enter')
+    assert.equal(await page.locator('output').textContent(), 'Regular')
+    await configure('manual', false)
+    await page.locator('iframe').first().waitFor({ state: 'detached' })
+    assert.equal(await page.locator('[data-openblocks-extension]').count(), 0)
+    assert.ok(await raw.isVisible())
+    assert.ok(await page.locator('[data-role=user] pre').isVisible())
+    // A different host has a rich-text composer and user/assistant boundaries.
+    await configure('manual', true, 'chatgpt.com')
+    await page.route('https://chatgpt.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<!DOCTYPE html><body>
+    <div data-message-author-role="user"><pre><code>${escape(source)}</code></pre></div>
+    <div data-message-author-role="assistant"><pre><code>${escape(source)}</code></pre></div>
+    <div id="prompt-textarea" contenteditable="true" style="margin-top:120px"><p>My text</p></div></body>`,
+      }),
+    )
+    await page.goto('https://chatgpt.com/fixture')
+    await button.click()
+    assert.match(await page.locator('#prompt-textarea').innerText(), /My text[^]*OpenBlocks v1/)
+    await button.click()
+    assert.equal(
+      (await page.locator('#prompt-textarea').innerText()).split('[OpenBlocks v1]').length,
+      2,
+    )
+    await first.getByText('Plus').waitFor()
+    assert.equal(await page.locator('[data-openblocks-extension]').count(), 1)
+    await page.goto('https://example.invalid/fixture')
+    assert.equal(await page.locator('iframe').count(), 0)
+    assert.equal(await page.locator('[data-openblocks-prompt]').count(), 0)
+    await page.goto('chrome-extension://' + id + '/popup.html')
+    await page.locator('#unsupported').waitFor()
+    assert.ok(await page.locator('#enable').isDisabled())
+    assert.deepEqual(errors, [])
+    console.log(
+      '✓ MV3 local fixtures · opt-in, two shared regions, rerender, composer modes, disable, rich-text, unsupported host',
+    )
+  } catch (error) {
+    for (const p of browser.pages())
+      console.error(
+        p.url(),
+        p.frames().map((f) => f.url().slice(0, 100)),
+        (
+          await p
+            .locator('body')
+            .innerText()
+            .catch(() => '')
+        ).slice(0, 220),
+      )
+    throw error
+  } finally {
+    await browser.close()
+    rmSync(temp, { force: true, recursive: true })
+  }
+}
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await extensionTest()

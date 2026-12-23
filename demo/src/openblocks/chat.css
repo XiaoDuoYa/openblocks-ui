@@ -1,0 +1,328 @@
+@font-face {
+  font-family: OBText;
+  src: local('PingFangSC-Regular');
+  font-weight: 400;
+}
+@font-face {
+  font-family: OBText;
+  src: local('PingFangSC-Medium');
+  font-weight: 500;
+}
+@font-face {
+  font-family: OBText;
+  src: local('PingFangSC-Semibold');
+  font-weight: 600 800;
+}
+.ob-chat {
+  font-family: OBText, var(--dsw-font-family);
+  font-weight: 400;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  --ob-muted: var(--dsw-alias-label-secondary);
+  --ob-line: var(--dsw-alias-border-l2);
+  --ob-wash: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent);
+  --ob-ink: var(--dsw-alias-label-primary);
+  color: var(--ob-ink);
+}
+.ob-top,
+.ob-tools,
+.ob-title,
+.ob-meta,
+.ob-author,
+.ob-samples,
+.ob-thread footer {
+  display: flex;
+  align-items: center;
+}
+.ob-top {
+  min-height: 64px;
+  gap: 12px;
+  padding: 0 22px 0 122px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ob-line);
+}
+.ob-title,
+.ob-author {
+  font-size: 16px;
+  font-weight: 620;
+  letter-spacing: -0.45px;
+  gap: 9px;
+  white-space: nowrap;
+}
+.ob-mark {
+  flex: none;
+}
+.ob-title .ob-mark {
+  width: 25px;
+}
+.ob-tools {
+  gap: 5px;
+}
+.ob-chat :is(.ob-tools, .ob-samples, footer) button,
+.ob-chat .ob-back {
+  background: transparent;
+  color: var(--ob-muted);
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9px;
+  min-height: 32px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.ob-chat :is(.ob-tools, .ob-samples, footer) button:hover,
+.ob-chat .ob-back:hover {
+  color: var(--ob-ink);
+  background: var(--ob-wash);
+}
+.ob-chat .ob-tools .ob-switch {
+  border: 1px solid var(--ob-line);
+  color: var(--ob-ink);
+  margin-left: 5px;
+  border-radius: 18px;
+  padding-inline: 13px;
+}
+.ob-history {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ob-thread,
+.ob-live {
+  width: min(100%, 752px);
+  padding: 0 32px 34px;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+.ob-samples {
+  padding: 26px 0 24px;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.ob-samples > span {
+  color: var(--ob-muted);
+  font-size: 13px;
+  margin-right: 7px;
+}
+.ob-chat .ob-samples button {
+  font-size: 14px;
+  border-radius: 18px;
+  padding-inline: 13px;
+}
+.ob-chat .ob-samples button[aria-pressed='true'] {
+  background: var(--ob-ink);
+  color: var(--dsw-alias-bg-base);
+}
+.ob-question {
+  margin: 8px 0 22px auto;
+  border-radius: 20px 20px 5px 20px;
+  max-width: 80%;
+  width: fit-content;
+  padding: 11px 17px;
+  background: var(--ob-wash);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.ob-meta {
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.ob-meta .ob-tools {
+  margin-right: -9px;
+}
+.ob-author {
+  font-size: 15px;
+  font-weight: 610;
+  gap: 8px;
+}
+.ob-author .ob-mark {
+  width: 23px;
+  height: 23px;
+}
+.ob-answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+.ob-sample .ob-answer {
+  font-size: 16px;
+  line-height: 1.72;
+}
+.ob-sample .ob-answer p {
+  margin: 0;
+}
+.ob-sample .ob-answer strong {
+  font-weight: 620;
+}
+.ob-original {
+  background: var(--ob-wash);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 13px;
+  padding: 20px;
+  line-height: 1.7;
+  font-size: 13px;
+}
+.ob-thread footer {
+  margin: 24px 0 0;
+  border-top: 1px solid var(--ob-line);
+  padding-top: 12px;
+  gap: 4px;
+  justify-content: space-between;
+  color: var(--ob-muted);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.ob-thread footer button {
+  margin-right: -10px;
+  color: var(--ob-ink);
+}
+.ob-live {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 90px;
+}
+.ob-live > p {
+  color: var(--ob-muted);
+  line-height: 1.6;
+  font-size: 13px;
+  text-align: center;
+  margin: 16px 0 6px;
+}
+.ob-greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 28px;
+}
+.ob-greeting .ob-mark {
+  height: 42px;
+  width: 42px;
+}
+.ob-greeting h1 {
+  font-weight: 600;
+  font-size: 25px;
+  text-align: center;
+  letter-spacing: -0.6px;
+  margin: 0;
+}
+.ob-chat .ob-back {
+  color: var(--ob-ink);
+  border: 1px solid var(--ob-line);
+  margin-top: 8px;
+  border-radius: 18px;
+  padding-inline: 14px;
+}
+@media (max-width: 767px) {
+  .ob-top {
+    min-height: 56px;
+    padding: 0 12px 0 3px;
+    gap: 3px;
+  }
+  .ob-top > div:first-child {
+    padding: 0;
+    height: 48px;
+  }
+  .ob-title {
+    flex: 1;
+    font-size: 15px;
+  }
+  .ob-title .ob-mark {
+    display: none;
+  }
+  .ob-tools {
+    gap: 2px;
+  }
+  .ob-chat .ob-tools button {
+    padding-inline: 7px;
+  }
+  .ob-chat .ob-tools .ob-switch {
+    padding-inline: 10px;
+    margin-left: 0;
+  }
+  .ob-thread,
+  .ob-live {
+    padding: 0 18px 22px;
+  }
+  .ob-samples {
+    gap: 4px;
+    padding: 14px 0 16px;
+  }
+  .ob-chat .ob-samples button {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .ob-samples > span {
+    display: none;
+  }
+  .ob-question {
+    margin-top: 0;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .ob-meta {
+    margin-bottom: 8px;
+  }
+  .ob-live {
+    margin-bottom: 0;
+    flex: 1;
+    min-height: 0;
+    justify-content: flex-end;
+  }
+  .ob-greeting {
+    margin: auto;
+  }
+  .ob-live > p {
+    font-size: 12px;
+  }
+}
+@media (max-width: 390px) {
+  .ob-chat .ob-top .ob-switch svg {
+    display: none;
+  }
+  .ob-thread,
+  .ob-live {
+    padding-inline: 14px;
+  }
+  .ob-chat .ob-samples button {
+    padding-inline: 6px;
+  }
+  .ob-chat .ob-meta button {
+    font-size: 12px;
+  }
+  .ob-author {
+    font-size: 14px;
+  }
+}
+@media (max-width: 340px) {
+  .ob-title {
+    font-size: 13px;
+  }
+  .ob-tools button svg {
+    display: none;
+  }
+  .ob-chat .ob-top button[title] svg {
+    display: block;
+  }
+}

@@ -78,8 +78,8 @@ function createControls(React, useValue, en) {
       <span className="ui-avatar">{Array.from(name)[0]}</span>
     )
   const Image = ({ alt = '', ...props }) => <img alt={alt} {...props} />
-  const Metric = ({ label, value, unit, children, tone }) => (
-    <div className="ui-metric" data-tone={tone}>
+  const Metric = ({ label, value, unit, children, tone, large }) => (
+    <div className="ui-metric" data-tone={tone} data-large={large}>
       {label && <small>{label}</small>}
       <strong>
         {value ?? children}
@@ -126,6 +126,17 @@ function createControls(React, useValue, en) {
       {children ?? label}
     </button>
   )
+  const Chip = ({ selected, onChange, onClick, ...props }) => (
+    <Button
+      {...props}
+      selected={selected}
+      className="ui-chip"
+      onClick={(e) => {
+        onChange?.(!selected)
+        onClick?.(e)
+      }}
+    />
+  )
   const field = (label, control) =>
     label ? (
       <label className="ui-field">
@@ -145,6 +156,7 @@ function createControls(React, useValue, en) {
     value,
     onChange,
     disabled,
+    compact,
     ...p
   }) {
     const [local, save] = useState(min)
@@ -158,7 +170,7 @@ function createControls(React, useValue, en) {
     const [heading, shown] = typeof label === 'string' ? label.split(/[:：]\s*(?=[-+]?\d)/) : [label]
     const display = typeof format === 'function' ? format(x) : shown || x + (unit ? ' ' + unit : '')
     return (
-      <div className="ui-slider">
+      <div className="ui-slider" data-compact={!!compact}>
         <div>
           <span>{heading}</span>
           <output>{display}</output>
@@ -204,7 +216,9 @@ function createControls(React, useValue, en) {
         type={type}
         {...p}
         onChange={(e) =>
-          onChange?.(type === 'number' && e.target.value !== '' ? Number(e.target.value) : e.target.value)
+          onChange?.(
+            type === 'number' && e.target.value !== '' ? Number(e.target.value) : e.target.value,
+          )
         }
       />,
     )
@@ -491,7 +505,8 @@ function createControls(React, useValue, en) {
                   if (v == null) return
                   const xy = x(j) + ',' + y(v)
                   line += (nums[j - 1] == null ? 'M' : 'L') + xy
-                  if (length <= 24 || (nums[j - 1] == null && nums[j + 1] == null)) points += 'M' + xy + 'h0'
+                  if (length <= 24 || (nums[j - 1] == null && nums[j + 1] == null))
+                    points += 'M' + xy + 'h0'
                 })
                 return (
                   <g key={k} fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round">
@@ -571,6 +586,7 @@ function createControls(React, useValue, en) {
     Figure,
     Units,
     Button,
+    Chip,
     Slider,
     Input,
     Textarea,

@@ -1,0 +1,9 @@
+node_modules
+dist
+demo/dist
+extension/dist
+artifacts
+package-lock.json
+prompts
+docs/components.json
+examples

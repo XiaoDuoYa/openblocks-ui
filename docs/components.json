@@ -1,0 +1,56 @@
+{
+  "layout": {
+    "Stack": "vertical, gap in px",
+    "Row": "wraps, justify=\"between\"",
+    "Grid": "cols or min width",
+    "Box": "panel, gap",
+    "Spacer": "size",
+    "Divider": "horizontal rule",
+    "Overlay": "one grid cell",
+    "Scroll": "wide content",
+    "Figure": "caption"
+  },
+  "text": {
+    "Heading": "title",
+    "Text": "muted or tone",
+    "Caption": "secondary",
+    "Badge": "tone good|warn|bad",
+    "Metric": "label value unit large",
+    "Icon": "name CalendarCheck|Clock|Heart|Check|RotateCcw|Play|Pause|Copy|Plus|Minus|Sun|Moon|Star|Target|TrendingUp",
+    "Image": "src embedded bitmap data URL and alt",
+    "Avatar": "name"
+  },
+  "input": {
+    "Button": "onClick, selected, disabled, variant primary|ghost",
+    "Chip": "selected onChange(boolean)",
+    "Slider": "label min max step value unit onChange(number), format(number); compact hides readout and step buttons",
+    "Input": "label type value onChange(value)",
+    "Textarea": "label value onChange(string)",
+    "Checkbox": "label checked onChange(boolean)",
+    "Switch": "label checked onChange(boolean)",
+    "Select": "options value onChange(value)",
+    "Tabs": "options (strings or {label,value}) value onChange(value)",
+    "Radio": "same as Tabs",
+    "DatePicker": "label value onChange(string)",
+    "TimePicker": "label value onChange(string)"
+  },
+  "data": {
+    "Chart": "kind line|bar, data or series=[{label,data}], labels, value and onChange(index)",
+    "Progress": "value max label",
+    "Units": "value max baseline cols",
+    "Ring": "value max label",
+    "Table": "columns and rows arrays",
+    "Accordion": "title",
+    "Carousel": "one child per page",
+    "Sheet": "open title onClose"
+  },
+  "graphics": {
+    "Scene": "w h bg label playing onPoint(x,y), contains SVG",
+    "Gradient": "id colors radial",
+    "Label": "x y size color halo",
+    "Arrow": "from and to [x,y] color",
+    "Dots": "n point(i,t,random) returns [x,y,r?] or points, seed color r",
+    "Motion": "wrap SVG. translate, rotate, scale or opacity keyframes; duration in seconds",
+    "PointCloud": "n point(i,t,random) returning [x,y,z,paletteIndex,size], colors, spin, tilt, playing, label"
+  }
+}

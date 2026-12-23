@@ -49,7 +49,8 @@ function createGraphics({ React, en }) {
     const id = React.useId()
     w = clamp(w, 1, 8192)
     h = clamp(h, 1, 8192)
-    const point = (e) => onPoint(clamp(e.offsetX / e.width, 0, 1) * w, clamp(e.offsetY / e.height, 0, 1) * h)
+    const point = (e) =>
+      onPoint(clamp(e.offsetX / e.width, 0, 1) * w, clamp(e.offsetY / e.height, 0, 1) * h)
     const drag = onPoint
       ? {
           onPointerDown: point,
@@ -128,15 +129,22 @@ function createGraphics({ React, en }) {
     const p = typeof point === 'function' ? repeat(n, point, seed) : points
     if (!Array.isArray(p)) return null
     const round = (x) => Math.round(x * 10) / 10
-    const d = p
-      .slice(0, 16000)
-      .map((xy) =>
-        Array.isArray(xy) && Number.isFinite(xy[0]) && Number.isFinite(xy[1])
-          ? 'M' + round(xy[0]) + ',' + round(xy[1]) + 'h0'
-          : '',
-      )
-      .join('')
-    return <path d={d} stroke={color} strokeWidth={r * 2} strokeLinecap="round" fill="none" {...props} />
+    const batches = new Map()
+    for (const xy of p.slice(0, 16000)) {
+      if (!Array.isArray(xy) || !Number.isFinite(xy[0]) || !Number.isFinite(xy[1])) continue
+      const radius = Number.isFinite(xy[2])
+        ? Math.round(clamp(xy[2], 0.25, 10) * 4) / 4
+        : clamp(r, 0.25, 10)
+      if (!batches.has(radius)) batches.set(radius, [])
+      batches.get(radius).push('M' + round(xy[0]) + ',' + round(xy[1]) + 'h0')
+    }
+    return (
+      <g stroke={color} strokeLinecap="round" fill="none" {...props}>
+        {Array.from(batches, ([radius, paths]) => (
+          <path key={radius} d={paths.join('')} strokeWidth={radius * 2} />
+        ))}
+      </g>
+    )
   }
 
   // Drive continuous motion on the SVG timeline, not by re-rendering JSX.
@@ -157,7 +165,11 @@ function createGraphics({ React, en }) {
     const values = frames
       .slice(0, 64)
       .map((v) =>
-        Array.isArray(v) ? v.join(' ') : rotate && Array.isArray(origin) ? v + ' ' + origin.join(' ') : v,
+        Array.isArray(v)
+          ? v.join(' ')
+          : rotate && Array.isArray(origin)
+            ? v + ' ' + origin.join(' ')
+            : v,
       )
       .join(';')
     const timing = {
@@ -210,7 +222,9 @@ function createGraphics({ React, en }) {
             : null,
         )
     }, [points, n, point, seed])
-    return <ob-point-cloud points={samples} label={label || (en ? '3D points' : '三维点云')} {...props} />
+    return (
+      <ob-point-cloud points={samples} label={label || (en ? '3D points' : '三维点云')} {...props} />
+    )
   }
   return { Scene, Gradient, Arrow, Label, Dots, Motion, PointCloud, repeat }
 }

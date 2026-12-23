@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { useBlocks, toggleBlocks } from '../../openblocks/state.js'
 import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import {
   IconGlobeLanguageOutline14,
@@ -49,6 +50,8 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const streaming = useChatStore(
     (state) => sessionId !== null && Object.hasOwn(state.streaming, sessionId)
   )
+  const enabled = useBlocks(state=>state.enabled)
+  const zh = useSettings(state=>state.locale==='zh-CN')
   const thinking = useSettings((state) => state.thinking)
   const importingHistory = useChatStore((state) => state.importingHistory)
   const isMobile = useIsMobile()
@@ -202,6 +205,16 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       <div className={styles.functionRow}>
         {/* 深度思考 / 智能搜索开关，tooltip 在按钮上方 */}
         <div ref={togglesRef} className={styles.toggles}>
+          <Tooltip content={zh?"向模型提供交互指令并显示交互回答":"Include UI instructions and render interactive answers"}>
+            <button type="button" className={clsx(styles.toggle, enabled && styles.selected)}
+              aria-label="OpenBlocks" aria-pressed={enabled} onClick={toggleBlocks}>
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="1" y="2" width="6" height="6" rx="1.4"/><rect x="1" y="10" width="6" height="5" rx="1.4"/>
+                <rect x="9" y="10" width="6" height="5" rx="1.4"/><circle cx="12" cy="4" r="3"/>
+              </svg>
+              <span className={styles.toggleLabel}>OpenBlocks</span>
+            </button>
+          </Tooltip>
           <Tooltip content={t('deactivatedThinkTooltip')}>
             <button
               type="button"

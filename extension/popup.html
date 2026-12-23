@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>OpenBlocks UI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        width: 316px;
+        padding: 19px;
+        margin: 0;
+        background: #fff;
+        color: #18191c;
+        font:
+          14px/1.5 -apple-system,
+          system-ui,
+          sans-serif;
+        --muted: #63636c;
+        --line: #e9e9ef;
+        --brand: #5049d9;
+        color-scheme: light;
+      }
+      header,
+      label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        cursor: pointer;
+      }
+      header {
+        font-size: 17px;
+        letter-spacing: -0.55px;
+        font-weight: 650;
+        cursor: auto;
+      }
+      strong {
+        font-weight: 560;
+      }
+      #site {
+        flex: 1;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 17px 0;
+      }
+      fieldset {
+        padding: 0;
+        border: 0;
+        margin: 18px 0 0;
+      }
+      fieldset[disabled] {
+        opacity: 0.55;
+      }
+      legend,
+      small {
+        color: var(--muted);
+        font-size: 12px;
+        display: block;
+      }
+      legend {
+        padding: 0;
+      }
+      input {
+        margin: 0;
+        accent-color: var(--brand);
+        cursor: pointer;
+      }
+      label + label,
+      legend + label {
+        margin-top: 13px;
+      }
+      label span {
+        display: block;
+      }
+      #enable {
+        appearance: none;
+        width: 35px;
+        height: 21px;
+        background: #a3a4ad;
+        border-radius: 12px;
+        padding: 3px;
+      }
+      #enable:before {
+        content: '';
+        display: block;
+        width: 15px;
+        height: 15px;
+        background: white;
+        border-radius: 50%;
+      }
+      #enable:checked {
+        background: var(--brand);
+      }
+      #enable:checked:before {
+        transform: translateX(14px);
+      }
+      [hidden],
+      #status:empty {
+        display: none;
+      }
+      #status {
+        color: #ce412d;
+      }
+      p {
+        margin-bottom: 0;
+      }
+      #unsupported {
+        margin-top: 9px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #1d1e22;
+          color: #f6f6f7;
+          --muted: #b6b6be;
+          --line: #393b42;
+          --brand: #8c89ff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><img width="27" height="27" alt="" src="icon48.png" />OpenBlocks UI</header>
+    <hr />
+    <label
+      ><strong id="site" data-en="Open a supported site">请先打开支持的网站</strong
+      ><input aria-label="OpenBlocks" type="checkbox" id="enable" disabled
+    /></label>
+    <small id="unsupported">DeepSeek / ChatGPT / Claude / Gemini</small>
+    <fieldset disabled id="modes">
+      <legend data-en="On this site">当前网站</legend>
+      <label
+        ><input type="radio" name="mode" value="manual" checked /><span
+          ><span data-en="Insert with a button">手动添加</span
+          ><small data-en="Preview the instructions before sending."
+            >点击输入框旁的按钮，检查后发送。</small
+          ></span
+        ></label
+      >
+      <label id="auto" hidden
+        ><input type="radio" name="mode" value="auto" /><span
+          ><span data-en="Append on send">发送时自动添加</span
+          ><small data-en="Adds visible instructions to each question."
+            >每次发送时在问题后附加可见指令。</small
+          ></span
+        ></label
+      >
+      <label
+        ><input type="radio" name="mode" value="render" /><span
+          ><span data-en="Render only">仅展示交互内容</span
+          ><small data-en="Leave the composer untouched.">保留原有输入框。</small></span
+        ></label
+      >
+    </fieldset>
+    <p id="status" role="status"></p>
+    <hr />
+    <small
+      data-en="Instructions become part of the conversation on this site. No extra model or OpenBlocks account."
+      >附加指令会保留在该网站的对话中。无需额外的模型或 OpenBlocks 账号。</small
+    >
+    <script src="popup.js"></script>
+  </body>
+</html>
