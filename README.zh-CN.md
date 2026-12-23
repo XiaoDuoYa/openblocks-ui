@@ -1,9 +1,13 @@
 # <img src="docs/media/openblocks.png" width="36" align="absmiddle" alt=""> OpenBlocks UI
 
-> **复刻 GPT 的 Intelligent UI 体验。**<br>在 Markdown 正文中生成可交互的界面，支持流式渲染和跨区域状态共享。
+> **Intelligent UI for everyone.**<br>**让每个人都能体验 AI 交互式回答。**
+
+让你常用的 AI 也能生成可操作的图表、计算器和模拟实验，直接在聊天中探索答案，而不只是阅读文字。
 
 > [!IMPORTANT]
-> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[English demo](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>**自己的模型**　新对话 → 连接模型
+> **[🧩 安装浏览器扩展](#浏览器扩展)**<br>无需编程、无需部署、无需额外 API Key。优先支持 DeepSeek，更多网站正在适配。
+>
+> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[English demo](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>免密钥体验交互示例，也可连接自己的模型实时生成。
 
 | 你想做什么 | 从这里开始 |
 | :--- | :--- |
