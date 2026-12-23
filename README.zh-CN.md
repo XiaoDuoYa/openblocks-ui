@@ -7,9 +7,9 @@
 
 | 你想做什么 | 从这里开始 |
 | :--- | :--- |
-| 🧩 在聊天网站里用 | [下载扩展](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.1/openblocks-ui-extension-0.2.1.zip) · [安装教程](#浏览器扩展) |
+| 🧩 在聊天网站里用 | [下载扩展](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-extension-0.2.2.zip) · [安装教程](#浏览器扩展) |
 | 🛠 接入自己的应用 | [SDK](#开发者接入) · [复制 Agent 指令](#交给编程-agent) |
-| 🗂 在电脑上体验 | [离线 Demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.1/openblocks-ui-demo-0.2.1.zip) · [模型设置](#连接模型) |
+| 🗂 在电脑上体验 | [离线 Demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-demo-0.2.2.zip) · [模型设置](#连接模型) |
 
 ## 动手试试
 
@@ -62,7 +62,7 @@
 <tr>
 <td width="60%" valign="top">
 
-**① 安装扩展**<br>[下载 ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.1/openblocks-ui-extension-0.2.1.zip) 并解压。在 Chrome 或 Edge 的扩展管理页开启「开发者模式」，加载含有 `manifest.json` 的文件夹。
+**① 安装扩展**<br>[下载 ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-extension-0.2.2.zip) 并解压。在 Chrome 或 Edge 的扩展管理页开启「开发者模式」，加载含有 `manifest.json` 的文件夹。
 
 **② 启用网站**<br>打开对话网站，点击工具栏里的 OpenBlocks UI，启用当前网站。
 
@@ -90,7 +90,7 @@
 ```text
 把 OpenBlocks UI 接入当前聊天项目。
 先阅读 https://github.com/XiaoDuoYa/openblocks-ui 的 INSTALL.md，
-使用 v0.2.1 Release，保留现有模型、鉴权、流式传输和 Markdown。
+使用 v0.2.2 Release，保留现有模型、鉴权、流式传输和 Markdown。
 增加开关，只加一次提示词，并且只渲染助手正文。
 用本地样例验证生成中可操作、跨区域联动、停止和重试。
 直接完成修改，运行检查，展示实际效果。
@@ -101,8 +101,8 @@
 ### 1. 安装 SDK
 
 ```sh
-gh release download v0.2.1 -R XiaoDuoYa/openblocks-ui -p 'openblocks-ui-0.2.1.tgz'
-npm install ./openblocks-ui-0.2.1.tgz
+gh release download v0.2.2 -R XiaoDuoYa/openblocks-ui -p 'openblocks-ui-0.2.2.tgz'
+npm install ./openblocks-ui-0.2.2.tgz
 ```
 
 ### 2. 在请求里添加一次提示词
@@ -202,7 +202,7 @@ return <Metric label="总片数" value={2*n}/>
 
 <a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#skyline"><img src="docs/media/preview.gif" width="534" alt="窗前的小猫看着星鲸游过天空"></a>
 
-[观看演示录屏](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.1/openblocks-ui-zh.mp4) · [下载离线客户端](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.1/openblocks-ui-demo-0.2.1.zip)
+[观看演示录屏](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-zh.mp4) · [下载离线客户端](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-demo-0.2.2.zip)
 
 ## 从源码运行
 

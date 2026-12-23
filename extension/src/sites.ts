@@ -24,7 +24,10 @@ export const sites = {
   },
   'gemini.google.com': {
     name: 'Gemini',
-    composer: 'rich-textarea [contenteditable=true]',
+    composer:
+      'rich-textarea [contenteditable=true]:not(.ql-clipboard),rich-textarea [contenteditable=plaintext-only],.ql-editor[role=textbox][contenteditable=true]',
+    codeShell:
+      'code-block, .code-block, .code-block-container, .code-block-wrapper, [data-test-id="code-block"], [data-testid="code-block"]',
     assistant: 'model-response',
     send: '',
     auto: false,

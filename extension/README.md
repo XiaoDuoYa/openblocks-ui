@@ -3,7 +3,7 @@
 [Download the extension ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/latest) and extract it to a permanent folder. In Chrome or Edge open the extensions manager, turn on developer mode and choose **Load unpacked**. Select the directory containing `manifest.json`. From source, run `npm ci && npm run build` at the repository root and load `extension/dist`. This is a sideloaded Manifest V3 preview.
 
 1. Open a supported HTTPS chat site. Click OpenBlocks UI in the browser toolbar. Enable the current site and approve the browser's site access prompt.
-2. Type a question. In the default mode, click **+ OpenBlocks** near the composer. Review the appended instructions and use the site's normal send control. The extension never presses Send. In a plain textarea, click again to remove the exact suffix.
+2. Type a question first. An empty composer stays empty if you click the button. In the default mode, click **+ OpenBlocks** near the composer. Review the appended instructions and use the site's normal send control. The extension never presses Send. In a plain textarea, click again to remove the exact suffix.
 3. The site receives the visible instructions with your question. They can appear in history and count against context or usage. When a matching assistant code block appears, toggle **Source** and **Preview**. A normal text reply is fine.
 
 | Site | Insert button | Append on send | Render only |
@@ -17,9 +17,11 @@
 
 The extension requests `activeTab` for the toolbar action, `scripting` for per-site content registration and `storage` for local modes. The four exact host permissions are optional. The extension reads compatible editor and response DOM in enabled tabs. It saves site settings, not conversations, API keys or generated choices. It does not proxy the site's transport. No OpenBlocks server is involved.
 
+The composer instructions apply to the current question. They do not contain a sample program. In Gemini the interactive view replaces the full code card, including its toolbar. **Source** brings back the original card and its copy and download controls. Other code samples stay in place. If a provider has already responded to older instructions, ask a fresh question or start a new conversation.
+
 ## Updating an unpacked install
 
-Replace the files in the directory you loaded, then choose **Reload** on the OpenBlocks UI card in the browser's extension manager. Reload open chat tabs to reconnect them to the new script. Previously generated `<SVG>` blocks work in 0.2.1 without asking the model to regenerate them.
+Replace the files in the directory you loaded, then choose **Reload** on the OpenBlocks UI card in the browser's extension manager. Reload open chat tabs to reconnect them to the new script. Previously generated `<SVG>` blocks work from 0.2.1 onward without asking the model to regenerate them.
 
 During streaming, the extension keeps a working view live across brief pauses and syntax highlighting changes. If the completed block has a broken continuation, an inline notice distinguishes the still-usable partial view from a complete answer. **Source** always shows the site's original code.
 

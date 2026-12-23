@@ -175,6 +175,10 @@ export async function extensionTest() {
     await streamArea.locator('pre code').evaluate((el, s) => (el.textContent = s), controls + chart)
     await streamArea.getByText(/last working controls/).waitFor({ state: 'hidden' })
     await first.getByText('120', { exact: true }).waitFor()
+    await textarea.fill('')
+    await button.click()
+    assert.equal(await textarea.inputValue(), '')
+    await button.filter({ hasText: 'Type a question first' }).waitFor()
     await textarea.fill('How many?')
     await button.click()
     assert.match(await textarea.inputValue(), /^How many\?\n\n\[OpenBlocks v1\]/)
@@ -299,6 +303,58 @@ export async function extensionTest() {
       await first.getByText('Plus').click()
       await first.getByText('4', { exact: true }).waitFor()
     }
+    // Gemini wraps the actual pre in its own dark code card with a toolbar.
+    // A hidden Quill clipboard, when present, must never receive the draft.
+    await page.route('https://gemini.google.com/app', (route) =>
+      route.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        body: `
+      <!doctype html><html><style>body{background:white;color:#202124;font:15px/1.6 system-ui;margin:0 auto;max-width:650px}
+      code-block{display:block!important}.code-block{background:#141414;color:white;border-radius:20px;overflow:hidden;padding:16px}
+      .ql-clipboard{position:absolute;left:-10000px;width:1px;height:1px}
+      rich-textarea{display:block;margin-top:100px} .ql-editor{border:1px solid #aaa;border-radius:30px;padding:16px;min-height:32px}
+      </style><body>
+      <model-response><p>Before this chart</p>
+        <code-block><div class="code-block"><div class="code-block-decoration">代码段 <button>Copy</button></div>
+        <div class="formatted-code-block-internal-container"><pre><code>${escape(controls + chart)}</code></pre></div></div></code-block>
+        <p>After this chart</p>
+        <code-block id="normal"><pre><code>const normal = 42</code></pre></code-block>
+      </model-response>
+      <rich-textarea><div class="ql-clipboard" contenteditable="true"></div>
+        <div role="textbox" class="ql-editor ql-blank" contenteditable="true"><p><br></p></div>
+      </rich-textarea></body></html>`,
+      }),
+    )
+    await page.goto('https://gemini.google.com/app')
+    const draft = page.locator('rich-textarea .ql-editor')
+    const nativeCard = page.locator('model-response code-block').first()
+    await first.getByRole('slider').waitFor()
+    assert.equal(await page.locator('code-block [data-openblocks-extension]').count(), 0)
+    assert.ok(await nativeCard.isHidden())
+    assert.ok(await page.locator('#normal').isVisible())
+    assert.ok(await page.getByText('After this chart').isVisible())
+    await first.getByRole('slider').press('ArrowRight')
+    await first.getByText('45', { exact: true }).waitFor()
+    await page.getByText('Source', { exact: true }).click()
+    assert.ok(await nativeCard.isVisible())
+    assert.ok(await page.getByText('Copy', { exact: true }).isVisible())
+    await page.getByText('Preview', { exact: true }).click()
+    await first.getByText('45', { exact: true }).waitFor()
+    await button.click()
+    assert.doesNotMatch(await draft.innerText(), /OpenBlocks/)
+    await button.filter({ hasText: 'Type a question first' }).waitFor()
+    await draft.fill('Budget for our team')
+    await button.click()
+    await button.filter({ hasText: '✓' }).waitFor()
+    assert.match(await draft.innerText(), /^Budget for our team[^]*OpenBlocks v1/)
+    assert.doesNotMatch(await draft.innerText(), /Count|Double|<Slider|<Stack>/)
+    assert.equal(await page.locator('.ql-clipboard').innerText(), '')
+    await draft.evaluate((el) => el.replaceChildren(document.createElement('br')))
+    await button.filter({ hasText: '+ OpenBlocks' }).waitFor()
+    await configure('manual', false, 'gemini.google.com')
+    await button.waitFor({ state: 'detached' })
+    assert.ok(await nativeCard.isVisible())
+    assert.equal(await nativeCard.evaluate((el) => el.style.display), '')
     await page.goto('https://example.invalid/fixture')
     assert.equal(await page.locator('iframe').count(), 0)
     assert.equal(await page.locator('[data-openblocks-prompt]').count(), 0)

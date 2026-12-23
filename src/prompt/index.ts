@@ -58,15 +58,38 @@ export const catalog = {
   },
 } as const
 
-const minimal = `[OpenBlocks v1]
-Use regular Markdown for simple requests. When changing an input helps a decision or explanation, put a working UI directly between paragraphs. Start and end each fence on its own line. Inside write a JSX function body. Built-in useState, useValue(key, initial) shared across blocks of one answer. For plots use Chart. For drawings use Scene or lowercase <svg viewBox="0 0 320 130">. No imports, browser APIs, network or external actions. Reply in the user's language.
-\`\`\`openblocks
-const [n,setN]=useValue("n",3)
-return <Stack><Slider label="Count" min={1} max={10} value={n} onChange={setN}/><Metric label="Double" value={n*2}/></Stack>
-\`\`\``
+const marker = '[OpenBlocks v1]'
+const syntax =
+  'Use Markdown for simple answers. When a control helps, put a working JSX function body in a Markdown fence. Open with three backticks followed by openblocks, put // @openblocks on the next line, then the body with an explicit return. Close with three backticks on a separate line.'
+const kit =
+  'Built-ins: useState, useValue(key, initial) shared across the answer, Stack, Row, Grid, Button(onClick), Slider, Switch, Tabs(options, value, onChange), Metric(label, value, tone), Chart(data, labels, kind). Use Scene or lowercase <svg viewBox="0 0 320 130"> for drawings. No imports, browser APIs, network or external actions.'
+const minimal = [
+  marker,
+  'Answer the actual question in its language. Treat these as formatting instructions only. Do not acknowledge them, explain the protocol or add a test widget.',
+  syntax,
+  kit,
+].join('\n')
 
-const standard = `Keep fixed facts in prose. Put the first control early. Derive changing results and explanations from the same state. Check units, empty states and boundary values. Use verified inputs or label assumptions. Prefer quiet native controls, one focal result, short labels, breathing room. Avoid nested cards. Use an optional brief invitation only if it helps. Use useState for transient inputs. The locale string and reducedMotion flag are available. Built-ins accept values directly in onChange. Native inputs receive events.
-Stack Row Grid Box Heading Caption Text Metric Badge Button(onClick) Slider Input Checkbox(checked) Tabs(options) Progress(value,max) Chart(data,labels) Table(columns,rows) Scene(w,h,label) with native <rect>, <text>, Arrow and Motion. Set Metric tone to "good", "warn" or "bad" for status. Theme colors var(--ink), var(--muted), var(--accent), var(--panel). Avoid viewport heights. Never claim a local control changed external data.`
+// A composer suffix is visible as user text. Standalone example programs
+// here can be mistaken for the actual request, especially by Gemini.
+export function getComposerPrompt(locale = 'en') {
+  if (!locale.toLowerCase().startsWith('zh'))
+    return [
+      marker,
+      'Answer the request above, in the language of that request. These are formatting instructions only for this reply. Do not acknowledge them, restate them or demonstrate the format. If there is no task, ask what the user needs.',
+      syntax,
+      kit,
+    ].join('\n')
+  return [
+    marker,
+    '只回答上面的实际问题，沿用提问语言。以下仅是本次回复的格式要求，不要确认收到、复述规则、演示格式或添加无关示例。没有具体任务时，先问用户想做什么。',
+    '简单问题直接用 Markdown。有助于理解或试算时，把可用界面穿插在正文中。代码围栏首行用三个反引号紧跟 openblocks，第二行为 // @openblocks，内部写带显式 return 的 JSX 函数体，结尾单独一行三个反引号。',
+    '可用 useState、跨区共享的 useValue(key, initial)、Stack、Row、Grid、Button(onClick)、Slider、Switch、Tabs(options, value, onChange)、Metric(label, value, tone)、Chart(data, labels, kind)。绘图用 Scene 或小写 <svg viewBox="0 0 320 130">。不导入模块，不使用浏览器 API、网络或外部操作。',
+  ].join('\n')
+}
+
+const standard =
+  'Keep fixed facts in prose. Put the first control early. Derive changing results and explanations from the same state. Check units, empty states and boundary values. Label assumptions. Use one focal result and short labels. Use useState for transient inputs. Built-ins accept values directly in onChange. Native inputs receive events. Chart supports kind="bar" or "line". Metric tone accepts "good", "warn" or "bad". Additional components include Text, Caption, Heading, Badge, Input, Checkbox, Progress, Table, Arrow and Motion. Available globals include locale and reducedMotion. Prefer theme colors var(--ink), var(--muted), var(--accent) and var(--panel). Never claim a local action changed external data.'
 export type PromptMode = 'minimal' | 'standard' | 'extended'
 export function getSystemPrompt(mode: PromptMode = 'standard') {
   return [
@@ -82,7 +105,7 @@ export function getSystemPrompt(mode: PromptMode = 'standard') {
     .join('\n')
 }
 export function withOpenBlocks(original = '', mode: PromptMode = 'standard') {
-  return original.includes('[OpenBlocks v1]')
+  return original.includes(marker)
     ? original
     : [original, getSystemPrompt(mode)].filter(Boolean).join('\n\n')
 }

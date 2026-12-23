@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { parseMessage, readable, limits, validateTree, createSession } from 'openblocks-ui/core'
 import { markdown, openBlocksPlugin } from 'openblocks-ui/markdown'
-import { getSystemPrompt, withOpenBlocks, catalog } from 'openblocks-ui/prompt'
+import { getComposerPrompt, getSystemPrompt, withOpenBlocks, catalog } from 'openblocks-ui/prompt'
 import MarkdownIt from 'markdown-it'
 import { createVM } from '../dist/vm.js'
 import { controls, chart } from './stream-sample.mjs'
@@ -86,13 +86,21 @@ test('ordinary Markdown is escaped, images cannot call out, links use safe proto
     /data-ob-slot/,
   )
 })
-test('prompt profiles are idempotent and the embedded example really runs', async (t) => {
-  const vm = await guest(t)
+test('prompt profiles are idempotent and never supply a runnable dummy reply', () => {
   for (const mode of ['minimal', 'standard', 'extended']) {
     const p = withOpenBlocks('Original', mode)
     assert.equal(withOpenBlocks(p), p)
     assert.equal(readFileSync('prompts/' + mode + '.md', 'utf8').trim(), getSystemPrompt(mode))
-    assert.equal(vm.update({ type: 'render', blocks: blocks(p) }).choices.n, 3)
+    assert.equal(blocks(p).length, 0)
+    assert.doesNotMatch(p, /label="(Count|Double)"/)
+  }
+  for (const lang of ['en', 'zh-CN']) {
+    const prompt = getComposerPrompt(lang)
+    assert.equal(blocks(prompt).length, 0)
+    assert.match(prompt, /\/\/ @openblocks/)
+    assert.match(prompt, /<svg viewBox=/)
+    assert.equal(withOpenBlocks(prompt), prompt)
+    assert.doesNotMatch(prompt, /setN|Double|<Slider|<Stack>/)
   }
   assert.deepEqual(JSON.parse(readFileSync('docs/components.json', 'utf8')), catalog)
 })

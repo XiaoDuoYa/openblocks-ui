@@ -1,14 +1,12 @@
 import { createRenderer } from '../../src/web/index.js'
 import { limits, type Transport } from '../../src/core/index.js'
-import { getSystemPrompt } from '../../src/prompt/index.js'
+import { getComposerPrompt } from '../../src/prompt/index.js'
 import { sites, known, key, settings, normalize, type Settings, type Site } from './sites'
 
 const zh = navigator.language.startsWith('zh')
 const l = (cn: string, en: string) => (zh ? cn : en)
 const marker = '[OpenBlocks v1]'
-const prompt =
-  getSystemPrompt('minimal') +
-  '\nStart the code in each openblocks fence with // @openblocks on a separate line. Always use an explicit return. Use Button, Slider, Switch, Tabs (options, value, onChange), Metric (tone="good", "warn" or "bad") or Chart (kind="bar", data, labels) where useful.'
+const prompt = getComposerPrompt(navigator.language)
 
 function bridge(): Transport {
   const target = chrome.runtime.getURL('bridge.html')
@@ -41,15 +39,16 @@ function bridge(): Transport {
 
 type Input = HTMLTextAreaElement | HTMLElement
 const draft = (el: Input) => (el instanceof HTMLTextAreaElement ? el.value : el.innerText)
+const hasQuestion = (text: string) => text.replace(/[\s\u200b-\u200d\ufeff]/g, '').length > 0
 function enhance(el: Input, manual: boolean) {
   const text = draft(el)
-  const suffix = (text.trim() ? '\n\n' : '') + prompt
+  if (!hasQuestion(text)) return false
+  const suffix = '\n\n' + prompt
   if (el instanceof HTMLTextAreaElement) {
     if (el.disabled || el.readOnly) return false
     const clean =
       text === prompt ? '' : text.endsWith('\n\n' + prompt) ? text.slice(0, -prompt.length - 2) : null
     if (text.includes(marker) && (!manual || clean === null)) return false
-    if (!manual && !text.trim()) return false
     const value = clean ?? text + suffix
     if (el.maxLength >= 0 && value.length > el.maxLength) return false
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(el, value)
@@ -100,7 +99,28 @@ function codeText(code: Element) {
   code.childNodes.forEach(walk)
   return text
 }
-function sources(owner: Element) {
+// Place the preview beside the complete code card, outside its toolbar,
+// copy/download controls, dark surface and overflow clipping. Never replace
+// the answer itself or a container with multiple code samples or prose.
+function sourceContainer(pre: HTMLElement, owner: Element, host: Site) {
+  let result = pre
+  const config = sites[host]
+  const selector = 'codeShell' in config ? config.codeShell : '.md-code-block'
+  for (let el = pre.parentElement; el && el !== owner; el = el.parentElement) {
+    if (!el.matches(selector)) continue
+    if (el.querySelectorAll('pre').length !== 1) break
+    if (
+      [...el.querySelectorAll('p,ul,blockquote,h1,h2,h3')].some(
+        (n) => !pre.contains(n) && !n.closest('.code-block-decoration'),
+      )
+    )
+      break
+    result = el
+  }
+  return result
+}
+
+function sources(owner: Element, host: Site) {
   return [...owner.querySelectorAll<HTMLElement>('pre')]
     .flatMap((pre) => {
       const code = pre.querySelector('code') ?? pre
@@ -112,7 +132,7 @@ function sources(owner: Element) {
           el?.getAttribute('lang') === 'openblocks',
       )
       if (!info && !/^\s*\/\/ @openblocks\s*\n/.test(source)) return []
-      const wrapper = pre.closest<HTMLElement>('.md-code-block') ?? pre
+      const wrapper = sourceContainer(pre, owner, host)
       return [{ wrapper, source }]
     })
     .slice(0, limits.blocks)
@@ -126,11 +146,23 @@ function theme(el: Element): 'light' | 'dark' {
   return matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'
 }
 
+// Preserve the host's original inline style, including priority, through
+// preview/source switches, syntax highlighting clones and site disable.
+function showSource(el: HTMLElement, show: boolean, release = false) {
+  if (el.dataset.obDisplay === undefined) {
+    el.dataset.obDisplay = el.style.display
+    el.dataset.obPriority = el.style.getPropertyPriority('display')
+  }
+  if (show) el.style.setProperty('display', el.dataset.obDisplay, el.dataset.obPriority || '')
+  else el.style.setProperty('display', 'none', 'important')
+  if (release) {
+    delete el.dataset.obDisplay
+    delete el.dataset.obPriority
+  }
+}
+
 function answer(owner: Element) {
-  const slots = new Map<
-    string,
-    { mount: HTMLElement; box: HTMLElement; raw: HTMLElement; restore: string }
-  >()
+  const slots = new Map<string, { mount: HTMLElement; box: HTMLElement; raw: HTMLElement }>()
   const renderer = createRenderer({
     transport: bridge,
     theme: theme(owner),
@@ -141,8 +173,7 @@ function answer(owner: Element) {
   function remove(id: string) {
     const slot = slots.get(id)
     if (!slot) return
-    slot.raw.style.display = slot.restore
-    delete slot.raw.dataset.obDisplay
+    showSource(slot.raw, true, true)
     slot.box.remove()
     slots.delete(id)
   }
@@ -155,12 +186,9 @@ function answer(owner: Element) {
       // Replacing syntax-highlighted siblings should leave a focused iframe
       // mounted. Retarget the Source button instead of recreating the frame.
       if (current && current.box.isConnected && current.box.nextElementSibling === wrapper) {
-        current.raw.style.display = current.restore
-        delete current.raw.dataset.obDisplay
+        showSource(current.raw, true, true)
         current.raw = wrapper
-        current.restore = wrapper.dataset.obDisplay ?? wrapper.style.display
-        wrapper.dataset.obDisplay = current.restore
-        wrapper.style.display = current.mount.hidden ? current.restore : 'none'
+        showSource(wrapper, current.mount.hidden)
         continue
       }
       remove(id)
@@ -177,13 +205,10 @@ function answer(owner: Element) {
       swap.type = 'button'
       swap.style.cssText =
         'font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:5px 8px'
-      // Highlighting libraries sometimes clone the hidden node verbatim.
-      const restore = wrapper.dataset.obDisplay ?? wrapper.style.display
-      wrapper.dataset.obDisplay = restore
-      const slot = { mount, box, raw: wrapper, restore }
+      const slot = { mount, box, raw: wrapper }
       const toggle = (source: boolean) => {
         swap.textContent = source ? l('交互', 'Preview') : l('源码', 'Source')
-        slot.raw.style.display = source ? slot.restore : 'none'
+        showSource(slot.raw, source)
         mount.hidden = source
       }
       swap.onclick = () => toggle(!mount.hidden)
@@ -229,15 +254,26 @@ function start(host: Site) {
   const groups = new Map<Element, ReturnType<typeof answer>>()
   const updates = new MutationObserver(schedule)
   function find() {
-    return [...document.querySelectorAll<HTMLElement>(site.composer)].find(
-      (e) => e.getClientRects().length && e.closest('form[role=search]') === null,
-    )
+    return [...document.querySelectorAll<HTMLElement>(site.composer)].find((e) => {
+      if (e.closest('form[role=search],[aria-hidden=true],[inert]')) return false
+      const r = e.getBoundingClientRect()
+      const style = getComputedStyle(e)
+      return (
+        r.width > 1 &&
+        r.height > 1 &&
+        r.right > 0 &&
+        r.left < innerWidth &&
+        style.visibility !== 'hidden' &&
+        style.opacity !== '0'
+      )
+    })
   }
   function position() {
     if (!control || !editor || !config.enabled) return
     const r = editor.getBoundingClientRect()
-    control.style.left = Math.max(4, Math.min(innerWidth - 156, r.right - 146)) + 'px'
-    control.style.top = Math.max(4, r.top - 39) + 'px'
+    const gemini = host === 'gemini.google.com'
+    control.style.left = Math.max(4, Math.min(innerWidth - 154, r.right - (gemini ? 10 : 146))) + 'px'
+    control.style.top = Math.max(4, r.top - (gemini ? 58 : 39)) + 'px'
     control.hidden = r.bottom < 0 || r.top >= innerHeight
   }
   function compose(input: Input) {
@@ -250,16 +286,27 @@ function start(host: Site) {
     btn.type = 'button'
     btn.style.cssText =
       'font:500 12px/18px system-ui;min-height:30px;border:1px solid #8885;box-shadow:0 2px 6px #0001;border-radius:18px;padding:5px 12px;color:inherit;background:var(--ob-button);cursor:pointer'
+    let hint = ''
     const label = () => {
-      const included = draft(input).includes(marker)
-      btn.textContent =
+      const text = draft(input)
+      const included = text.includes(marker)
+      if (hasQuestion(text)) hint = ''
+      const next =
+        hint ||
         (included ? '✓ ' : config.mode === 'auto' ? l('自动 · ', 'Auto · ') : '+ ') + 'OpenBlocks'
+      if (btn.textContent !== next) btn.textContent = next
       btn.title = included
         ? l('已添加，检查输入框中的指令', 'Instructions in the composer')
         : l('加入交互式回答提示词', 'Insert instructions for interactive answers')
     }
     btn.onmousedown = (e) => e.preventDefault()
     btn.onclick = () => {
+      if (!hasQuestion(draft(input))) {
+        hint = l('先输入问题', 'Type a question first')
+        input.focus()
+        label()
+        return
+      }
       if (enhance(input, true)) label()
       else if (!draft(input).includes(marker)) btn.textContent = l('请检查输入框', 'Check composer')
     }
@@ -282,6 +329,8 @@ function start(host: Site) {
       editor = input
       refresh = input ? compose(input) : undefined
     }
+    // Rich-text editors often clear after send through a DOM update only.
+    refresh?.()
     position()
     const live = new Map<Element, ReturnType<typeof sources>>()
     for (const root of document.querySelectorAll(site.assistant)) {
@@ -292,7 +341,7 @@ function start(host: Site) {
         root.parentElement?.closest(site.assistant)
       )
         continue
-      const items = sources(root)
+      const items = sources(root, host)
       if (!items.length) continue
       // Keep the conversation boundary when only the Markdown body changes.
       // Source discovery stays confined to the same assistant-only nodes.
