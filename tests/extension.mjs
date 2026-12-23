@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { buildSync } from 'esbuild'
 import assert from 'node:assert/strict'
 import { resolve, join } from 'node:path'
 import { mkdtempSync, readFileSync, cpSync, writeFileSync, rmSync } from 'node:fs'
@@ -78,8 +79,21 @@ export async function extensionTest() {
         },
         { host, enabled, mode },
       )
-    await configure('manual')
-    await page.reload()
+    // Exercise the packaged popup against an active fixture tab. Only the
+    // browser-owned native permission sheet is replaced by the test grant.
+    await page.bringToFront()
+    const popupReady = browser.waitForEvent('page')
+    await worker.evaluate(() =>
+      chrome.tabs.create({ url: chrome.runtime.getURL('popup.html'), active: false }),
+    )
+    const popup = await popupReady
+    await popup.locator('#site').filter({ hasText: 'DeepSeek' }).waitFor()
+    await popup.locator('#enable').click()
+    await popup.locator('#modes:enabled').waitFor()
+    assert.equal(await popup.locator('#status').textContent(), '')
+    if (process.env.OPENBLOCKS_CAPTURE)
+      await popup.locator('body').screenshot({ path: 'artifacts/previews/extension.png' })
+    await page.bringToFront()
     const textarea = page.locator('textarea'),
       button = page.locator('[data-openblocks-prompt] button')
     await button.waitFor()
@@ -104,7 +118,8 @@ export async function extensionTest() {
     assert.equal(await textarea.inputValue(), 'How many?')
     await textarea.press('Enter')
     assert.equal(await page.locator('output').textContent(), 'How many?')
-    await configure('auto')
+    await popup.getByText('Append on send', { exact: true }).click()
+    await page.bringToFront()
     await button.filter({ hasText: 'Auto' }).waitFor()
     await textarea.fill('Change the inputs')
     await textarea.press('Shift+Enter')
@@ -116,7 +131,52 @@ export async function extensionTest() {
     await textarea.fill('Estimate')
     await page.getByRole('button', { name: 'Send' }).click()
     assert.match(await page.locator('output').textContent(), /^Estimate\n\n\[OpenBlocks v1\]/)
-    await configure('render')
+    // React controls can capture a stale draft unless the native setter and
+    // bubbling input event are dispatched before the site's key handler.
+    const client = buildSync({
+      stdin: {
+        contents: `
+      import React,{useState} from 'react'
+      import {createRoot} from 'react-dom/client'
+      function Editor(){
+        const [text,set]=useState('')
+        const [sent,record]=useState('')
+        return <><textarea id="chat-input" value={text} onChange={e=>set(e.target.value)}
+          onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();record(text)}}}/>
+          <button data-testid="send-button" onClick={()=>record(text)}>Send</button>
+          <output>{sent}</output></>
+      }
+      createRoot(document.querySelector('#root')).render(<Editor/>)
+    `,
+        loader: 'jsx',
+        resolveDir: process.cwd(),
+      },
+      bundle: true,
+      minify: true,
+      write: false,
+    }).outputFiles[0].text
+    await page.route('https://' + site + '/react', (r) =>
+      r.fulfill({
+        contentType: 'text/html',
+        body:
+          '<!DOCTYPE html><main id="root" style="margin-top:90px"></main><script>' +
+          client +
+          '</script>',
+      }),
+    )
+    await page.goto('https://' + site + '/react')
+    await button.filter({ hasText: 'Auto' }).waitFor()
+    await textarea.fill('React keyboard')
+    await textarea.press('Enter')
+    await page.locator('output').filter({ hasText: '[OpenBlocks v1]' }).waitFor()
+    await textarea.fill('React pointer')
+    await page.locator('[data-testid="send-button"]').click()
+    assert.match(await page.locator('output').textContent(), /^React pointer\n\n\[OpenBlocks v1\]/)
+    await page.goto('https://' + site + '/fixture')
+    await first.getByText('Plus').waitFor()
+    await popup.getByText('Render only', { exact: true }).click()
+    await popup.close()
+    await page.bringToFront()
     await button.waitFor({ state: 'detached' })
     await textarea.fill('Regular')
     await textarea.press('Enter')
@@ -147,6 +207,31 @@ export async function extensionTest() {
     )
     await first.getByText('Plus').waitFor()
     assert.equal(await page.locator('[data-openblocks-extension]').count(), 1)
+    for (const [host, compose, tag] of [
+      [
+        'claude.ai',
+        '<div class="ProseMirror" contenteditable="true">Question</div>',
+        'div data-testid="assistant-message"',
+      ],
+      [
+        'gemini.google.com',
+        '<rich-textarea><div contenteditable="true">Question</div></rich-textarea>',
+        'model-response',
+      ],
+    ]) {
+      await configure('manual', true, host)
+      await page.route('https://' + host + '/**', (r) =>
+        r.fulfill({
+          contentType: 'text/html',
+          body: `<!DOCTYPE html><body><${tag}><pre><code>${escape(source)}</code></pre></${tag.split(' ')[0]}><div style="margin-top:100px">${compose}</div></body>`,
+        }),
+      )
+      await page.goto('https://' + host + '/fixture')
+      await button.click()
+      assert.match(await page.locator('[contenteditable]').innerText(), /Question[^]*OpenBlocks v1/)
+      await first.getByText('Plus').click()
+      await first.getByText('4', { exact: true }).waitFor()
+    }
     await page.goto('https://example.invalid/fixture')
     assert.equal(await page.locator('iframe').count(), 0)
     assert.equal(await page.locator('[data-openblocks-prompt]').count(), 0)
