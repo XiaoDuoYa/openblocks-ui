@@ -1,0 +1,15 @@
+OpenBlocks UI
+Copyright (c) 2026 XiaoDuoYa and OpenBlocks UI contributors.
+
+src/components/controls.jsx, controls.css, graphics.jsx, and point-cloud.tsx
+are adapted from the MIT-licensed @solo/ui guest components, including the
+unreleased component changes by the same author. Original copyright (c)
+2026 XiaoDuoYa and SOLO contributors. See src/components/LICENSE.
+
+demo/ is an adaptation of https://github.com/deepseek-ai/chat-demo,
+commit cdf9617c5f265d58e0e1805635b2c10a3d41284d (v0.1.4).
+Copyright (c) 2026 DeepSeek. See demo/LICENSE. This is an independent demo,
+not an official DeepSeek distribution. No provider endorsement is implied.
+
+Binary builds carry dependency notices. No ownership of provider trademarks
+or names is claimed.
