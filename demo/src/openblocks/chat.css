@@ -109,15 +109,107 @@
   margin: 0 auto;
 }
 .ob-samples {
-  padding: 26px 0 24px;
+  padding: 14px 0 16px;
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
 }
-.ob-samples > span {
+.ob-catalog {
+  padding-top: 15px;
+}
+.ob-sections,
+.ob-page {
+  display: flex;
+  align-items: center;
+}
+.ob-sections {
+  gap: 19px;
+  border-bottom: 1px solid var(--ob-line);
+  font-size: 14px;
+}
+.ob-sections > span {
   color: var(--ob-muted);
+  margin-right: 5px;
   font-size: 13px;
-  margin-right: 7px;
+}
+.ob-sections button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  margin: 0 0 -1px;
+  padding: 10px 1px 12px;
+  color: var(--ob-muted);
+  font: inherit;
+  white-space: nowrap;
+}
+.ob-sections button:focus-visible {
+  outline: 2px solid #7067ed;
+  outline-offset: 1px;
+  border-radius: 5px;
+}
+.ob-sections button:hover {
+  color: var(--ob-ink);
+}
+.ob-sections button[aria-pressed='true'] {
+  border-color: var(--ob-ink);
+  color: var(--ob-ink);
+  font-weight: 600;
+}
+.ob-page {
+  margin-left: auto;
+  gap: 3px;
+}
+.ob-page button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ob-line);
+  border-radius: 50%;
+  padding: 0;
+  margin: 0 0 4px;
+}
+.ob-page button:hover {
+  background: var(--ob-wash);
+}
+.ob-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: var(--ob-muted);
+}
+@media (max-width: 665px) {
+  .ob-catalog {
+    padding-top: 5px;
+  }
+  .ob-sections {
+    gap: 14px;
+    font-size: 13px;
+  }
+  .ob-sections > span {
+    display: none;
+  }
+  .ob-page button {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (max-width: 380px) {
+  .ob-sections {
+    gap: 10px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 340px) {
+  .ob-sections {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .ob-page {
+    display: none;
+  }
 }
 .ob-chat .ob-samples button {
   font-size: 14px;
@@ -273,7 +365,7 @@
     padding: 6px 10px;
     font-size: 13px;
   }
-  .ob-samples > span {
+  .ob-count {
     display: none;
   }
   .ob-question {

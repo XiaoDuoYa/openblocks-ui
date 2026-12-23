@@ -23,6 +23,13 @@
 - [Planner](examples/study.md)
 - [Shared animated scene](examples/skyline.md)
 - [Point cloud](examples/shapes.md)
+- [Expense settlement](examples/split.md)
+- [Baker percentages](examples/dough.md)
+- [Team capacity](examples/sprint.md)
+- [Retrieval practice](examples/english.md)
+- [Contrast checker](examples/contrast.md)
+- [Spam classification](examples/inbox.md)
+- [Seasons and daylight](examples/daylight.md)
 
 ## Constraints
 

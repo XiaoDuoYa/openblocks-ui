@@ -8,7 +8,18 @@ From the parent directory run `npm ci` and `npm run dev`. For an offline build u
 
 The demo starts in English on a fresh profile. Use the language switch to choose Chinese. The browser remembers your preference.
 
-The example tab contains five authored Markdown responses from [examples](../examples/). Replay simulates incoming text. Source shows the exact input to the renderer. No account or network is needed for these actions. Use a modern browser with Workers, WebAssembly and IndexedDB. If local file access is restricted, use the development server.
+The four categories offer 12 interactive [answers](../examples/). **Replay** shows a reply as it arrives. **Source** shows the complete Markdown and JSX. Use a modern browser with Workers, WebAssembly and IndexedDB. If local file access is restricted, use the development server.
+
+### Example collection
+
+| Category | Source |
+| --- | --- |
+| Work | [Budget](../examples/workshop.md) · [Team capacity](../examples/sprint.md) · [Spam classifier](../examples/inbox.md) |
+| Everyday | [Study](../examples/study.md) · [Expense settlement](../examples/split.md) · [Pizza dough](../examples/dough.md) |
+| Learn | [Seasons](../examples/daylight.md) · [Refraction](../examples/light.md) · [English practice](../examples/english.md) |
+| Creative | [Point cloud](../examples/shapes.md) · [Window](../examples/skyline.md) · [Contrast](../examples/contrast.md) |
+
+The daylight model uses [NOAA's solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) for a non-leap year, with a geometric horizon. The contrast example compares relative luminance with the [W3C minimum contrast thresholds](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). It evaluates one regular-weight sample.
 
 ## Use your own provider
 
@@ -28,7 +39,7 @@ Go to **New chat → Connect model**. Use a restricted test key issued by your p
 
 Use a trusted HTTPS base URL including the version path, such as `https://api.example.com/v1`. A matching full endpoint works too. The client appends `/chat/completions` or `/messages` once. Localhost and 127.0.0.1 can use HTTP and omit the key. The browser may require explicit local network access. There is no open relay. Services that reject cross-origin browser requests require their own supported gateway. Use only providers you trust and keep production keys server-side.
 
-**Remember key on this device** starts unchecked. By default, the key is kept only for the current page. If you opt in, the connection is encrypted locally and restored on reload. Uncheck it and save to keep using this key for the current page only. **Clear key** or **Clear all keys** removes stored connections and disconnects the page. This preference is specific to the browser profile and origin. Other users of the profile can use saved connections. Changing destinations starts a separate chat. Only the selected provider receives the text of a live request. Provider charges may apply. Previous chats and attachments are kept in the browser's `openblocks-demo` IndexedDB database. The five examples do not access this history. See [Security](../SECURITY.md).
+**Remember key on this device** starts unchecked. By default, the key is kept only for the current page. If you opt in, the connection is encrypted locally and restored on reload. Uncheck it and save to keep using this key for the current page only. **Clear key** or **Clear all keys** removes stored connections and disconnects the page. This preference is specific to the browser profile and origin. Other users of the profile can use saved connections. Changing destinations starts a separate chat. Only the selected provider receives the text of a live request. Provider charges may apply. Previous chats and attachments are kept in the browser's `openblocks-demo` IndexedDB database. The examples do not access saved chat history. See [Security](../SECURITY.md).
 
 ## Hosting
 

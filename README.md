@@ -1,11 +1,11 @@
 # <img src="docs/media/openblocks.png" width="36" align="absmiddle" alt=""> OpenBlocks UI
 
-> **Turn AI replies into interactive tools.**<br>**让 AI 的回答变成可以直接操作的小工具。**
+> **An independent recreation of GPT’s Intelligent UI.**<br>**复刻 GPT 的 Intelligent UI 体验。**
 
-Move a slider while the reply is streaming. The next chart uses your new value.
+Stream Markdown and interactive components together. Share state across one reply.
 
 > [!IMPORTANT]
-> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh#workshop)　·　[Live demo ↗](https://openblocks.heyxiaoduo.xyz/?lang=en#workshop)**<br>拖动票价，看看卖出几张票能回本。<br>**用自己的模型**　新对话 → 连接模型 → 填写密钥。<br>**Bring your model**　New chat → Connect model.
+> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[Live demo ↗](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>**连接自己的模型**　新对话 → 连接模型 → 填写密钥。<br>**Bring your own model**　New chat → Connect model.
 
 | Get started | 快速上手 |
 | :--- | :--- |
@@ -175,13 +175,25 @@ Use one stable ID per answer attempt. Render only the assistant’s visible answ
 | Embed, theme or extend | [React, DOM, Web Component, Markdown-it](docs/api.md) |
 | Write better answers | [Prompt profiles](prompts/) · [Components](docs/components.json) · [Protocol](docs/protocol.md) |
 
-## More to explore · 更多示例
+## 12 examples · 示例库
+
+| Collection | Open an example |
+| :--- | :--- |
+| 🛠 Work | [Workshop budget](https://openblocks.heyxiaoduo.xyz/?lang=en#workshop)　·　[Project planning](https://openblocks.heyxiaoduo.xyz/?lang=en#sprint)　·　[Spam filter](https://openblocks.heyxiaoduo.xyz/?lang=en#inbox) |
+| ☕ Everyday | [Study plan](https://openblocks.heyxiaoduo.xyz/?lang=en#study)　·　[Bill split](https://openblocks.heyxiaoduo.xyz/?lang=en#split)　·　[Pizza dough](https://openblocks.heyxiaoduo.xyz/?lang=en#dough) |
+| ☀️ Learn | [Daylight](https://openblocks.heyxiaoduo.xyz/?lang=en#daylight)　·　[Refraction](https://openblocks.heyxiaoduo.xyz/?lang=en#light)　·　[Phrasal verbs](https://openblocks.heyxiaoduo.xyz/?lang=en#english) |
+| 🎨 Creative | [Point cloud](https://openblocks.heyxiaoduo.xyz/?lang=en#shapes)　·　[Night window](https://openblocks.heyxiaoduo.xyz/?lang=en#skyline)　·　[Color contrast](https://openblocks.heyxiaoduo.xyz/?lang=en#contrast) |
 
 <table>
 <tr><th width="47%">🔬 Refraction · 光学实验</th><th width="53%">✦ Point cloud · 流动点云</th></tr>
 <tr>
 <td valign="top"><a href="https://openblocks.heyxiaoduo.xyz/?lang=en#light"><img src="docs/media/light.png" width="100%" alt="Drag the light source to explore refraction"></a></td>
 <td valign="top"><a href="https://openblocks.heyxiaoduo.xyz/?lang=en#shapes"><img src="docs/media/shape.png" width="100%" alt="Rotate the trefoil and change its shape"></a></td>
+</tr>
+<tr><th>☀️ Seasons · 四季日照</th><th>🎨 Contrast · 配色检查</th></tr>
+<tr>
+<td valign="top"><a href="https://openblocks.heyxiaoduo.xyz/?lang=en#daylight"><img src="docs/media/daylight.png" width="100%" alt="Solar elevation by season"></a></td>
+<td valign="top"><a href="https://openblocks.heyxiaoduo.xyz/?lang=en#contrast"><img src="docs/media/contrast.png" width="100%" alt="Color contrast and typography"></a></td>
 </tr>
 </table>
 
@@ -191,7 +203,7 @@ Use one stable ID per answer attempt. Render only the assistant’s visible answ
 
 <a href="https://openblocks.heyxiaoduo.xyz/?lang=en#skyline"><img src="docs/media/preview.gif" width="534" alt="A whale made of stars swims past a cat by a window"></a>
 
-[Watch all five examples](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui.mp4) · [Download the offline client](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-demo-0.2.0.zip)
+[Watch the demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui.mp4) · [Download the offline client](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-demo-0.2.0.zip)
 
 ## From source
 
@@ -207,6 +219,8 @@ npm run dev
 [Local client](http://127.0.0.1:8090) · [Checks and packaging](CONTRIBUTING.md) · [Architecture](docs/architecture.md)
 
 ## License
+
+Inspired by [OpenAI’s engineering article on Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/). OpenBlocks UI is an independent project with no OpenAI affiliation.
 
 Original work from [ffd3b3f](https://github.com/XiaoDuoYa/openblocks-ui/commit/ffd3b3f863776211d9427cf4bf3b7c735a0200f1) onward uses [MITNC-1.0](LICENSE). This source-available license permits commercial use by independent parties subject to its terms. Section 2 excludes Anthropic and related parties. Retain the exclusion and required notices when redistributing covered work.
 

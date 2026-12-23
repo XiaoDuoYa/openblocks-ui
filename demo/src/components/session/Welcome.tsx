@@ -4,7 +4,7 @@ import { useIsMobile } from '../../app/viewport.js'
 import { useTheme } from '../../app/theme.js'
 import { setLocale, setThemePreference, useSettings } from '../../services/settings.js'
 import { showGallery, useBlocks } from '../../openblocks/state.js'
-import { examples, message } from '../../openblocks/examples.js'
+import { examples, message, sections } from '../../openblocks/examples.js'
 import { ChatInput } from '../chatInput/ChatInput.js'
 import { MobileHeader } from './MobileHeader.js'
 import '../../openblocks/chat.css'
@@ -57,7 +57,7 @@ function Sample({ index, zh }: { index: number; zh: boolean }) {
     if (!streaming) return
     const timer = setInterval(
       () => setLimit((p) => Math.min(p + Math.ceil(text.length / 140), text.length)),
-      34
+      34,
     )
     return () => clearInterval(timer)
   }, [streaming, text])
@@ -132,8 +132,8 @@ export const Welcome = () => {
   const [index, select] = useState(() =>
     Math.max(
       0,
-      examples.findIndex((item) => location.hash === '#' + item.id)
-    )
+      examples.findIndex((item) => location.hash === '#' + item.id),
+    ),
   )
   const scroll = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -150,6 +150,17 @@ export const Welcome = () => {
   useEffect(() => {
     scroll.current?.scrollTo(0, 0)
   }, [index, gallery])
+  const current = examples[index]
+  const group = sections.find((s) => s.items.some((id) => id === current.id)) ?? sections[0]
+  const openExample = (id: string) => {
+    const i = examples.findIndex((item) => item.id === id)
+    if (i < 0 || i === index) return
+    select(i)
+    history.replaceState(null, '', '#' + id)
+  }
+  const sequence = sections.flatMap((s) => [...s.items])
+  const move = (d: number) =>
+    openExample(sequence[(sequence.indexOf(current.id) + d + sequence.length) % sequence.length])
   const toggle = () => showGallery(!gallery)
   const label = zh ? '切换主题' : 'Switch theme'
   return (
@@ -161,11 +172,7 @@ export const Welcome = () => {
           <span>OpenBlocks UI</span>
         </div>
         <div className="ob-tools">
-          <button
-            type="button"
-            aria-label="Language"
-            onClick={() => setLocale(zh ? 'en-US' : 'zh-CN')}
-          >
+          <button type="button" aria-label="Language" onClick={() => setLocale(zh ? 'en-US' : 'zh-CN')}>
             {zh ? 'EN' : '中文'}
           </button>
           <button
@@ -185,22 +192,76 @@ export const Welcome = () => {
       {gallery ? (
         <div className="ob-history" ref={scroll}>
           <div className="ob-thread">
-            <nav className="ob-samples" aria-label={zh ? '离线示例' : 'Offline samples'}>
-              <span>{zh ? '离线示例' : 'Examples'}</span>
-              {examples.map((ex, i) => (
-                <button
-                  type="button"
-                  key={ex.id}
-                  data-choose={ex.id}
-                  aria-pressed={index === i}
-                  onClick={() => {
-                    select(i)
-                    history.replaceState(null, '', '#' + ex.id)
-                  }}
-                >
-                  {ex.tab[zh ? 1 : 0]}
-                </button>
-              ))}
+            <nav className="ob-catalog" aria-label={zh ? '互动示例' : 'Examples'}>
+              <div className="ob-sections">
+                <span>
+                  {examples.length}
+                  {zh ? ' 个示例' : ' examples'}
+                </span>
+                {sections.map((item) => (
+                  <button
+                    type="button"
+                    key={item.id}
+                    data-group={item.id}
+                    aria-pressed={item.id === group.id}
+                    onClick={() => openExample(item.id === group.id ? current.id : item.items[0])}
+                  >
+                    {item.name[zh ? 1 : 0]}
+                  </button>
+                ))}
+                <div className="ob-page">
+                  {[-1, 1].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      data-step={n}
+                      onClick={() => move(n)}
+                      aria-label={
+                        n < 0
+                          ? zh
+                            ? '上一个示例'
+                            : 'Previous example'
+                          : zh
+                            ? '下一个示例'
+                            : 'Next example'
+                      }
+                    >
+                      <svg
+                        aria-hidden="true"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d={n < 0 ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5'} />
+                      </svg>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="ob-samples">
+                {group.items.map((id) => {
+                  const ex = examples.find((e) => e.id === id)!
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      data-choose={id}
+                      aria-pressed={current.id === id}
+                      onClick={() => openExample(id)}
+                    >
+                      {ex.tab[zh ? 1 : 0]}
+                    </button>
+                  )
+                })}
+                <span className="ob-count">
+                  {String(sequence.indexOf(current.id) + 1).padStart(2, '0')} / {examples.length}
+                </span>
+              </div>
             </nav>
             <Sample key={index + '-' + zh} index={index} zh={zh} />
             <footer>

@@ -1,11 +1,9 @@
 # <img src="docs/media/openblocks.png" width="36" align="absmiddle" alt=""> OpenBlocks UI
 
-> **让 AI 的回答变成可以直接操作的小工具。**<br>**Turn AI replies into interactive tools.**　[English](README.md)
-
-回答还在生成，你就能动手调价格。后面出现的图表会用你刚选的价格继续计算。
+> **复刻 GPT 的 Intelligent UI 体验。**<br>在 Markdown 正文中生成可交互的界面，支持流式渲染和跨区域状态共享。
 
 > [!IMPORTANT]
-> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh#workshop)　·　[English demo](https://openblocks.heyxiaoduo.xyz/?lang=en#workshop)**<br>拖动票价，看卖出几张票能回本。<br>**使用自己的模型**　新对话 → 连接模型 → 填写密钥。
+> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[English demo](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>**连接自己的模型**　新对话 → 连接模型 → 填写密钥。
 
 | 你想做什么 | 从这里开始 |
 | :--- | :--- |
@@ -176,13 +174,25 @@ return <Metric label="总片数" value={2*n}/>
 | 嵌入与定制 | [React、DOM、Web Component、Markdown-it](docs/api.md) |
 | 改进模型回答 | [提示词](prompts/) · [组件目录](docs/components.json) · [协议](docs/protocol.md) |
 
-## 更多示例
+## 12 个互动示例
+
+| 分类 | 打开示例 |
+| :--- | :--- |
+| 🛠 工作 | [预算试算](https://openblocks.heyxiaoduo.xyz/?lang=zh#workshop)　·　[项目排期](https://openblocks.heyxiaoduo.xyz/?lang=zh#sprint)　·　[邮件分类](https://openblocks.heyxiaoduo.xyz/?lang=zh#inbox) |
+| ☕ 生活 | [复习排程](https://openblocks.heyxiaoduo.xyz/?lang=zh#study)　·　[旅行分账](https://openblocks.heyxiaoduo.xyz/?lang=zh#split)　·　[披萨配方](https://openblocks.heyxiaoduo.xyz/?lang=zh#dough) |
+| ☀️ 学习 | [四季日照](https://openblocks.heyxiaoduo.xyz/?lang=zh#daylight)　·　[光学实验](https://openblocks.heyxiaoduo.xyz/?lang=zh#light)　·　[英语练习](https://openblocks.heyxiaoduo.xyz/?lang=zh#english) |
+| 🎨 创意 | [流动点云](https://openblocks.heyxiaoduo.xyz/?lang=zh#shapes)　·　[窗边夜景](https://openblocks.heyxiaoduo.xyz/?lang=zh#skyline)　·　[配色检查](https://openblocks.heyxiaoduo.xyz/?lang=zh#contrast) |
 
 <table>
 <tr><th width="47%">🔬 光学实验</th><th width="53%">✦ 流动点云</th></tr>
 <tr>
 <td valign="top"><a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#light"><img src="docs/media/light-zh.png" width="100%" alt="拖动光源寻找临界角"></a></td>
 <td valign="top"><a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#shapes"><img src="docs/media/shape-zh.png" width="100%" alt="旋转点云，切换不同形态"></a></td>
+</tr>
+<tr><th>☀️ 四季日照</th><th>🎨 配色检查</th></tr>
+<tr>
+<td valign="top"><a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#daylight"><img src="docs/media/daylight-zh.png" width="100%" alt="太阳高度与日照时长"></a></td>
+<td valign="top"><a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#contrast"><img src="docs/media/contrast-zh.png" width="100%" alt="文字与背景的对比度"></a></td>
 </tr>
 </table>
 
@@ -192,7 +202,7 @@ return <Metric label="总片数" value={2*n}/>
 
 <a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#skyline"><img src="docs/media/preview.gif" width="534" alt="窗前的小猫看着星鲸游过天空"></a>
 
-[观看五个场景的录屏](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-zh.mp4) · [下载离线客户端](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-demo-0.2.0.zip)
+[观看演示录屏](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-zh.mp4) · [下载离线客户端](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-demo-0.2.0.zip)
 
 ## 从源码运行
 
@@ -208,6 +218,8 @@ npm run dev
 [本地客户端](http://127.0.0.1:8090) · [测试与打包](CONTRIBUTING.md) · [架构](docs/architecture.md)
 
 ## 许可
+
+项目参考 [OpenAI 的 Intelligent UI 工程文章](https://openai.com/index/how-we-built-intelligent-ui/)，由 OpenBlocks UI 独立实现，与 OpenAI 无隶属关系。
 
 自 [ffd3b3f](https://github.com/XiaoDuoYa/openblocks-ui/commit/ffd3b3f863776211d9427cf4bf3b7c735a0200f1) 起，原创内容采用 [MITNC-1.0](LICENSE)。该协议属于源码可用许可，独立第三方可依条款商用。第 2 条排除 Anthropic 及条款定义的相关主体，分发时须保留排除条款和必要声明。
 

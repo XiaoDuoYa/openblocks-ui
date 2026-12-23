@@ -131,6 +131,21 @@ async function gallery(browser) {
   await page.reload()
   await page.getByText('流动点云', { exact: true }).first().waitFor()
   const choose = async (id) => {
+    const group = {
+      shapes: 'creative',
+      skyline: 'creative',
+      contrast: 'creative',
+      workshop: 'work',
+      inbox: 'work',
+      sprint: 'work',
+      study: 'life',
+      split: 'life',
+      dough: 'life',
+      light: 'learn',
+      english: 'learn',
+      daylight: 'learn',
+    }[id]
+    await page.locator('[data-group=' + group + ']').click()
     await page.locator('[data-choose=' + id + ']').click()
     await page.locator('[data-example=' + id + ']').waitFor()
     await page.frameLocator('iframe').first().locator('#ob-root > *').first().waitFor()
@@ -243,8 +258,71 @@ async function gallery(browser) {
   await a.getByRole('slider').press('End')
   await a.getByText(/300/).first().waitFor()
   await fits()
+  await page.setViewportSize({ width: 1024, height: 1000 })
+  await choose('split')
+  await b.getByText('¥216.00', { exact: true }).waitFor()
+  await a.getByText('2 people', { exact: true }).click()
+  await b.getByText('¥156.00', { exact: true }).waitFor()
+  await a.getByRole('textbox').first().fill('216.01')
+  await b.getByText('Everyone is even.').waitFor()
+  await a.getByRole('textbox').first().fill('invalid')
+  await b.getByText('Check the amounts above.').waitFor()
+  await choose('dough')
+  await a.getByRole('checkbox').first().check()
+  await a.getByRole('slider').first().press('ArrowRight')
+  await a.getByText(/1250/).first().waitFor()
+  assert.equal(await a.getByRole('checkbox').first().isChecked(), false)
+  await choose('sprint')
+  await a.getByText('Over capacity').waitFor()
+  await a.getByRole('switch', { name: 'Notifications' }).click()
+  await a.getByText('Within capacity').waitFor()
+  await fits()
+  await choose('inbox')
+  await a.getByText('62.5%', { exact: true }).waitFor()
+  await a.getByRole('slider').first().press('Home')
+  await a.getByRole('slider').last().press('Home')
+  await a.getByText(/precision is undefined/).waitFor()
+  await choose('contrast')
+  await a.getByRole('button', { name: 'Fog' }).click()
+  await a.getByText(/needs more contrast/).waitFor()
+  await a.locator('input[type=color]').first().fill('#000000')
+  await a.locator('input[type=color]').last().fill('#ffffff')
+  await a.getByText('21.00 : 1').waitFor()
+  await choose('daylight')
+  await a.getByText('70° N', { exact: true }).click()
+  await a.getByText('Midnight sun').waitFor()
+  await a.getByText('24 h 0 m').waitFor()
+  await a.getByText('Dec 21').click()
+  await a.getByText('Polar night').waitFor()
+  await a.getByText('Equator', { exact: true }).click()
+  await a.getByText('12 h 0 m').waitFor()
+  await choose('english')
+  for (const [i, choice] of ['put out', 'ran into', 'fill in', 'look after', 'run out of'].entries()) {
+    await a.getByRole('button').filter({ hasText: choice }).first().click()
+    await a.getByRole('button', { name: i === 4 ? 'See results' : 'Next' }).click()
+  }
+  await a.getByText('80%', { exact: true }).waitFor()
+  await a.getByText(/Retry missed/).click()
+  await a.getByRole('button').filter({ hasText: 'put off' }).click()
+  await a.getByRole('button', { name: 'See results' }).click()
+  await a.getByText('100%', { exact: true }).waitFor()
+  await page.locator('[data-step="1"]').click()
+  await page.locator('[data-example=shapes]').waitFor()
   await page.setViewportSize({ width: 320, height: 760 })
-  for (const name of ['workshop', 'skyline', 'light', 'shapes', 'study']) {
+  for (const name of [
+    'workshop',
+    'skyline',
+    'light',
+    'shapes',
+    'split',
+    'sprint',
+    'inbox',
+    'contrast',
+    'daylight',
+    'english',
+    'dough',
+    'study',
+  ]) {
     await choose(name)
     await b.locator('#ob-root > *').first().waitFor()
     await fits()
@@ -259,7 +337,7 @@ async function gallery(browser) {
   assert.deepEqual(requests, [])
   assert.deepEqual(issues, [])
   console.log(
-    '✓ Offline chat · real pixels, 3D rotation, shared night sky, budgeting, physics, planner, replay, both languages, 320–1090px',
+    '✓ Offline chat · all 12 examples, linked controls, calculations, replay, both languages, 320–1090px',
   )
   await page.close()
 }
