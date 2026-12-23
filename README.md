@@ -6,8 +6,21 @@ Bring generative UI to the AI you already use. Turn answers into interactive cha
 
 让你常用的 AI 也能生成可操作的图表、计算器和模拟实验。
 
+Inspired by [OpenAI’s engineering article on Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/). OpenBlocks UI is an independent project with no OpenAI affiliation.
+
+**🤖 Don't want to read the docs? Ask your AI. · 不想看文档？直接问 AI。**
+
+```text
+Read the OpenBlocks UI documentation at:
+https://github.com/XiaoDuoYa/openblocks-ui
+Help me get started in my language. Ask which AI website or app I use,
+then recommend the simplest option: browser extension, online demo,
+or SDK integration. Walk me through setup and a first interactive answer.
+If you cannot access the docs, ask me to paste them. Do not guess site support.
+```
+
 > [!IMPORTANT]
-> **[🧩 Get the browser extension](#browser-extension) · [下载扩展](README.zh-CN.md#浏览器扩展)**<br>No coding, no self-hosting, no extra API key on supported chat websites. DeepSeek supported; more sites experimental.<br>无需编程、无需部署、无需额外 API Key。优先支持 DeepSeek，更多网站正在适配。
+> **[🧩 Get the browser extension](#browser-extension) · [下载扩展](README.zh-CN.md#浏览器扩展)**<br>No coding, no self-hosting, no extra API key on compatible chat websites.<br>在兼容的聊天网站上，无需编程、无需部署、无需额外 API Key。
 >
 > **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[Live demo ↗](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>Explore interactive examples without a key, or connect your own model for live generation.<br>免密钥体验交互示例，也可连接自己的模型实时生成。
 
@@ -223,8 +236,6 @@ npm run dev
 [Local client](http://127.0.0.1:8090) · [Checks and packaging](CONTRIBUTING.md) · [Architecture](docs/architecture.md)
 
 ## License
-
-Inspired by [OpenAI’s engineering article on Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/). OpenBlocks UI is an independent project with no OpenAI affiliation.
 
 Original work from [ffd3b3f](https://github.com/XiaoDuoYa/openblocks-ui/commit/ffd3b3f863776211d9427cf4bf3b7c735a0200f1) onward uses [MITNC-1.0](LICENSE). This source-available license permits commercial use by independent parties subject to its terms. Section 2 excludes Anthropic and related parties. Retain the exclusion and required notices when redistributing covered work.
 
