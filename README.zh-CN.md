@@ -4,8 +4,21 @@
 
 让你常用的 AI 也能生成可操作的图表、计算器和模拟实验，直接在聊天中探索答案，而不只是阅读文字。
 
+项目参考 [OpenAI 的 Intelligent UI 工程文章](https://openai.com/index/how-we-built-intelligent-ui/)，由 OpenBlocks UI 独立实现，与 OpenAI 无隶属关系。
+
+**🤖 不想看文档？复制下面的提示词，直接问你的 AI。**
+
+```text
+请阅读 OpenBlocks UI 的项目文档：
+https://github.com/XiaoDuoYa/openblocks-ui
+用我的语言教我快速上手。先问我正在使用哪个 AI 网站或应用，
+再推荐最适合我的方式：浏览器扩展、在线体验或 SDK 接入。
+一步步指导我完成配置，并生成第一个可交互的回答。
+如果无法读取文档，请让我粘贴文档，不要猜测网站兼容性。
+```
+
 > [!IMPORTANT]
-> **[🧩 安装浏览器扩展](#浏览器扩展)**<br>无需编程、无需部署、无需额外 API Key。优先支持 DeepSeek，更多网站正在适配。
+> **[🧩 安装浏览器扩展](#浏览器扩展)**<br>在兼容的聊天网站上，无需编程、无需部署、无需额外 API Key。
 >
 > **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[English demo](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>免密钥体验交互示例，也可连接自己的模型实时生成。
 
@@ -222,8 +235,6 @@ npm run dev
 [本地客户端](http://127.0.0.1:8090) · [测试与打包](CONTRIBUTING.md) · [架构](docs/architecture.md)
 
 ## 许可
-
-项目参考 [OpenAI 的 Intelligent UI 工程文章](https://openai.com/index/how-we-built-intelligent-ui/)，由 OpenBlocks UI 独立实现，与 OpenAI 无隶属关系。
 
 自 [ffd3b3f](https://github.com/XiaoDuoYa/openblocks-ui/commit/ffd3b3f863776211d9427cf4bf3b7c735a0200f1) 起，原创内容采用 [MITNC-1.0](LICENSE)。该协议属于源码可用许可，独立第三方可依条款商用。第 2 条排除 Anthropic 及条款定义的相关主体，分发时须保留排除条款和必要声明。
 
