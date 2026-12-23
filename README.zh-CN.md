@@ -20,6 +20,8 @@
 >
 > **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[English demo](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>免密钥体验交互示例，也可连接自己的模型实时生成。
 
+## 快速上手
+
 | 你想做什么 | 从这里开始 |
 | :--- | :--- |
 | 🧩 在聊天网站里用 | [下载扩展](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-extension-0.2.2.zip) · [安装教程](#浏览器扩展) |
