@@ -6,16 +6,14 @@
 
 项目参考 [OpenAI 的 Intelligent UI 工程文章](https://openai.com/index/how-we-built-intelligent-ui/)，由 OpenBlocks UI 独立实现，与 OpenAI 无隶属关系。
 
-**🤖 不想看文档？复制下面的提示词，直接问你的 AI。**
+---
 
-```text
-请阅读 OpenBlocks UI 的项目文档：
-https://github.com/XiaoDuoYa/openblocks-ui
-用我的语言教我快速上手。先问我正在使用哪个 AI 网站或应用，
-再推荐最适合我的方式：浏览器扩展、在线体验或 SDK 接入。
-一步步指导我完成配置，并生成第一个可交互的回答。
-如果无法读取文档，请让我粘贴文档，不要猜测网站兼容性。
-```
+> [!TIP]
+> **🤖 不想看文档？直接问你的 AI。**
+>
+> ```text
+> 阅读 https://github.com/XiaoDuoYa/openblocks-ui/blob/main/GETTING_STARTED.md，教我使用 OpenBlocks UI。
+> ```
 
 > [!IMPORTANT]
 > **[🧩 安装浏览器扩展](#浏览器扩展)**<br>在兼容的聊天网站上，无需编程、无需部署、无需额外 API Key。
