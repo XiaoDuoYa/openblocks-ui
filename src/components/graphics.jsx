@@ -1,6 +1,6 @@
 // Runs inside the isolated JSX environment. A factory adds composable elements
 // and pure helpers. No DOM, host functions, asset fetches or business objects.
-function createGraphics({ React, en }) {
+function createGraphics({ React, en, components }) {
   const clamp = (x, min, max) => Math.min(max, Math.max(min, Number(x) || 0))
   // Re-sampling after a state change must not shuffle the artwork.
   function repeat(n, sample, seed = 1) {
@@ -226,5 +226,34 @@ function createGraphics({ React, en }) {
       <ob-point-cloud points={samples} label={label || (en ? '3D points' : '三维点云')} {...props} />
     )
   }
-  return { Scene, Gradient, Arrow, Label, Dots, Motion, PointCloud, repeat }
+  // Older model prompts listed "SVG" alongside components. Keep their
+  // emitted JSX working as native SVG, including host-defined overrides.
+  function SVG({ width, height, viewBox, style, children, ...props }) {
+    const sized = Number.isFinite(+width) && +width > 0 && Number.isFinite(+height) && +height > 0
+    const box = viewBox ?? (sized ? '0 0 ' + Number(width) + ' ' + Number(height) : undefined)
+    return (
+      <svg
+        width={width}
+        height={height}
+        viewBox={box}
+        fill="currentColor"
+        style={{ ...(sized && box ? { maxWidth: '100%', height: 'auto' } : {}), ...style }}
+        {...props}
+      >
+        {children}
+      </svg>
+    )
+  }
+  return {
+    Scene,
+    Gradient,
+    Arrow,
+    Label,
+    Dots,
+    Motion,
+    PointCloud,
+    repeat,
+    ...(!components?.SVG ? { SVG } : {}),
+    ...(!components?.Svg ? { Svg: SVG } : {}),
+  }
 }

@@ -17,6 +17,12 @@
 
 The extension requests `activeTab` for the toolbar action, `scripting` for per-site content registration and `storage` for local modes. The four exact host permissions are optional. The extension reads compatible editor and response DOM in enabled tabs. It saves site settings, not conversations, API keys or generated choices. It does not proxy the site's transport. No OpenBlocks server is involved.
 
+## Updating an unpacked install
+
+Replace the files in the directory you loaded, then choose **Reload** on the OpenBlocks UI card in the browser's extension manager. Reload open chat tabs to reconnect them to the new script. Previously generated `<SVG>` blocks work in 0.2.1 without asking the model to regenerate them.
+
+During streaming, the extension keeps a working view live across brief pauses and syntax highlighting changes. If the completed block has a broken continuation, an inline notice distinguishes the still-usable partial view from a complete answer. **Source** always shows the site's original code.
+
 ## Troubleshooting and removal
 
 - No button? Check the per-site toggle, access grant and mode. Reload a tab after an extension update. The editor may have changed.

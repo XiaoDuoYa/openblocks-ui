@@ -34,6 +34,7 @@ All public entries are ESM. The browser bundle is available separately. Use the 
 | `initialState` | Named numeric and boolean choices at message creation |
 | `onState(choices)` | A snapshot of numeric and boolean shared values. Treat all values as untrusted |
 | `onError(message, id)` | A local failure. Error text may contain model content. Avoid forwarding it to logs |
+| `onWarning(message, id)` | The final continuation failed and the last working controls are still mounted. Treat diagnostics as untrusted. |
 | `components` | Record of component names to JSX function bodies. Guest-only. No host callbacks |
 | `workerURL` | Optional URL for your packaged Worker, typically `/assets/openblocks-worker.js` |
 | `transport` | Optional trusted factory supplying send, listen and close. See the extension bridge |
@@ -76,4 +77,4 @@ This example is for complete messages. Preserve the same placeholder DOM nodes d
 
 `createRenderer(options)` accepts `update(blocks, resolveElement)`, `appearance(next)` and `dispose()`. A single instance links all supplied blocks of a message. The extension uses it to leave chat prose and existing code highlighters in place.
 
-`createSession({onUpdate, ...options})` schedules `render(blocks)`, `dispatch({handler, payload, continuous?})` and `dispose()`. A reply contains changed views, optional choices or a fatal error. Use `validateTree` and a renderer with an explicit element allowlist before mapping any view to another UI system. See [security](../SECURITY.md) and the [TypeScript types](../src/core/types.ts).
+`createSession({onUpdate, ...options})` schedules `render(blocks)`, `dispatch({handler, payload, continuous?})` and `dispose()`. A reply contains changed views, optional choices or a fatal error. A view with `warning` and no tree means keep the previous tree and handlers for that ID, and mark the section incomplete. An updated tree without `warning` clears the notice. Use `validateTree` and a renderer with an explicit element allowlist before mapping any view to another UI system. See [security](../SECURITY.md) and the [TypeScript types](../src/core/types.ts).

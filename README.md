@@ -9,9 +9,9 @@ Stream Markdown and interactive components together. Share state across one repl
 
 | Get started | 快速上手 |
 | :--- | :--- |
-| 🧩 [Extension](#browser-extension) | [下载扩展](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-extension-0.2.0.zip) · [安装教程](README.zh-CN.md#浏览器扩展) |
+| 🧩 [Extension](#browser-extension) | [下载扩展](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.1/openblocks-ui-extension-0.2.1.zip) · [安装教程](README.zh-CN.md#浏览器扩展) |
 | 🛠 [SDK](#developer-sdk) | [接入应用](README.zh-CN.md#开发者接入) · [Agent 指令](README.zh-CN.md#交给编程-agent) |
-| 📖 [Offline demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-demo-0.2.0.zip) | [中文文档](README.zh-CN.md) · [模型设置](README.zh-CN.md#连接模型) |
+| 📖 [Offline demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.1/openblocks-ui-demo-0.2.1.zip) | [中文文档](README.zh-CN.md) · [模型设置](README.zh-CN.md#连接模型) |
 
 ## Try it · 动手试试
 
@@ -66,7 +66,7 @@ Stream Markdown and interactive components together. Share state across one repl
 <tr>
 <td width="60%" valign="top">
 
-**① Install**<br>[Download the ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-extension-0.2.0.zip) and extract it. In Chrome or Edge, open **Extensions → Developer mode → Load unpacked**.
+**① Install**<br>[Download the ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.1/openblocks-ui-extension-0.2.1.zip) and extract it. In Chrome or Edge, open **Extensions → Developer mode → Load unpacked**.
 
 **② Enable the current site**<br>Open your chat page, click **OpenBlocks UI** in the browser toolbar and grant access to that site.
 
@@ -92,7 +92,7 @@ DeepSeek is the primary adapter. ChatGPT, Claude and Gemini support experimental
 ```text
 Integrate OpenBlocks UI into this chatbot.
 Read INSTALL.md at https://github.com/XiaoDuoYa/openblocks-ui.
-Use the v0.2.0 release. Keep the existing provider, stream,
+Use the v0.2.1 release. Keep the existing provider, stream,
 authentication and Markdown renderer. Add a feature switch.
 Verify early interaction, two linked blocks, stop and retry.
 Use local fixtures and show the working changes.
@@ -103,8 +103,8 @@ Use local fixtures and show the working changes.
 ### 1. Install the SDK
 
 ```sh
-gh release download v0.2.0 -R XiaoDuoYa/openblocks-ui -p 'openblocks-ui-0.2.0.tgz'
-npm install ./openblocks-ui-0.2.0.tgz
+gh release download v0.2.1 -R XiaoDuoYa/openblocks-ui -p 'openblocks-ui-0.2.1.tgz'
+npm install ./openblocks-ui-0.2.1.tgz
 ```
 
 ### 2. Add the prompt once
@@ -203,7 +203,7 @@ Use one stable ID per answer attempt. Render only the assistant’s visible answ
 
 <a href="https://openblocks.heyxiaoduo.xyz/?lang=en#skyline"><img src="docs/media/preview.gif" width="534" alt="A whale made of stars swims past a cat by a window"></a>
 
-[Watch the demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui.mp4) · [Download the offline client](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-demo-0.2.0.zip)
+[Watch the demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.1/openblocks-ui.mp4) · [Download the offline client](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.1/openblocks-ui-demo-0.2.1.zip)
 
 ## From source
 

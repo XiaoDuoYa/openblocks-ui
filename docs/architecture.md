@@ -27,6 +27,8 @@ A worker parses an unfinished block with Lezer. It selects the last closed child
 
 ## Execution and display
 
+Before replacing a working block, the worker prepares the next revision inside QuickJS, checks the serialized tree and only then publishes its handlers and subscriptions. The renderer independently checks the tree again. A rejected continuation leaves the last valid block live. The warning travels separately from the tree, so the host can surface an incomplete answer without destroying focused controls. This protects registered state and callbacks. Local calculations should still be pure and should not mutate shared objects in place.
+
 A QuickJS context owns local hook cells, a named state map and an event-handler table. Blocks subscribe to the shared keys they read. State updates schedule the corresponding subscribers. Only plain views, event identifiers and optional numeric or boolean state snapshots cross back to the host. Generated code never becomes host functions.
 
 The host validates view data, resolves trusted glyphs and point-cloud drawing, then patches a DOM tree inside each scriptless frame. A ResizeObserver follows content height. SVG motion is paused when hidden. Repeated graphics reuse native drawing paths. The host separately enforces a response deadline and owns disposal.

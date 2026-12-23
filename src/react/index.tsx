@@ -23,6 +23,7 @@ function Answer(props: Omit<OpenBlocksProps, 'messageId'>) {
     const renderer = createRenderer({
       ...latest.current,
       onError: (e, id) => latest.current.onError?.(e, id),
+      onWarning: (e, id) => latest.current.onWarning?.(e, id),
       onState: (s) => latest.current.onState?.(s),
     })
     app.current = renderer

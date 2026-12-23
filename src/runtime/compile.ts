@@ -7,7 +7,8 @@ const wrap = (s: string) => 'function Answer(){\n' + (s.startsWith('<') ? 'retur
 // Find the latest complete item in the outer return. Never synthesize the
 // closing brace of an expression or a handler. This code runs off the UI thread.
 export function prefix(code: string) {
-  const src = wrap(code.trim())
+  const trimmed = code.trim()
+  const src = wrap(trimmed)
   if (!src.includes('>') || !src.includes('return')) return
   let candidate = '',
     cut = 0,
@@ -53,12 +54,17 @@ export function prefix(code: string) {
       if (node.type.isError) valid = false
     },
   })
-  return valid ? candidate : undefined
+  // Only actual source bytes, never the synthetic closing tags, identify
+  // whether a later snapshot extends this working prefix.
+  return valid
+    ? { source: candidate, head: trimmed.slice(0, cut - (src.length - trimmed.length)).trimEnd() }
+    : undefined
 }
 
 export function moduleSource(code: string, pending = false) {
   if (code.length > limits.characters) throw Error('Block exceeds the source limit')
-  return pending ? prefix(code) : wrap(code.trim()) + '\n}'
+  const head = code.trim()
+  return pending ? prefix(head) : { source: wrap(head) + '\n}', head }
 }
 export function compile(source: string) {
   return transform(source, { transforms: ['typescript', 'jsx'], production: true }).code

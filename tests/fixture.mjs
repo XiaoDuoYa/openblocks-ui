@@ -151,13 +151,19 @@ export async function integration(browser, site) {
       .first()
       .waitFor()
     assert.equal(one.closed, false)
-    one.delta('<Caption>Ready</Caption></Stack>\n\x60\x60\x60\n\nTwo for each guest.\n\n')
+    one.delta(
+      '<Caption>Ready</Caption><SVG width={180} height={42}><text x={5} y={22}>{n}</text></SVG></Stack>\n\x60\x60\x60\n\nTwo for each guest.\n\n',
+    )
     one.delta(
       '\x60\x60\x60openblocks\nconst [n]=useValue("n",2);return <Metric label="Total" value={n*2}/>\n\x60\x60\x60\n',
     )
     one.finish()
     await p.frameLocator('.ob-answer iframe').last().getByText('6', { exact: true }).waitFor()
     await first.getByText('Ready', { exact: true }).waitFor()
+    await first.locator('svg text').filter({ hasText: '3' }).waitFor()
+    await first.getByRole('slider').press('ArrowRight')
+    await first.locator('svg text').filter({ hasText: '4' }).waitFor()
+    await p.frameLocator('.ob-answer iframe').last().getByText('8', { exact: true }).waitFor()
     await p.getByRole('button', { name: 'Send', exact: true }).waitFor()
     const two = await send('Stop after a prefix', 1)
     two.delta(head)

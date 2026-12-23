@@ -213,6 +213,14 @@ export function createFrame(
         : 'Preparing interactive content…'
     state.hidden = false
   }
+  function partial() {
+    // Fixed UI copy only. Model-provided exception strings belong to the
+    // diagnostic callback, never the surrounding chat DOM.
+    state.textContent = zh()
+      ? '后续内容未能运行，已保留可操作的部分。'
+      : 'Part of this answer could not run. The last working controls are still available.'
+    state.hidden = false
+  }
   function fit() {
     if (!root) return
     const size = Math.min(12000, Math.ceil(root.getBoundingClientRect().height))
@@ -249,7 +257,8 @@ export function createFrame(
     try {
       if (view.error || !view.tree) throw Error('empty')
       render(element(validateTree(view.tree), dispatch), root)
-      state.hidden = true
+      if (view.warning) partial()
+      else state.hidden = true
       motion()
     } catch (e) {
       if (!view.error) report?.(e instanceof Error ? e.message : 'Could not render view')
@@ -287,6 +296,11 @@ export function createFrame(
   return {
     update(next: View) {
       if (next.pending) return
+      if (next.warning && view?.tree && (!next.tree || view.tree === next.tree)) {
+        view = { ...next, tree: view.tree }
+        if (root) partial()
+        return
+      }
       view = next
       paint()
     },

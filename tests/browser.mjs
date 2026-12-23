@@ -6,6 +6,7 @@ import { PNG } from 'pngjs'
 import { server, integration } from './fixture.mjs'
 import { extensionTest } from './extension.mjs'
 import { providerTest } from './providers.mjs'
+import { controls, chart, start, end, unknown } from './stream-sample.mjs'
 
 const staticDemo = pathToFileURL(resolve('demo/dist/index.html')).href
 async function sdk(browser, site) {
@@ -82,7 +83,38 @@ async function sdk(browser, site) {
   await frame.getByText('More 2').waitFor()
   assert.equal(await field.inputValue(), '')
   await page.evaluate(() => ui.finish())
+  const partial = page.getByText(/last working controls/)
+  await partial.waitFor()
+  await frame.getByText('More 2').click()
+  await frame.getByText('More 3').waitFor()
+  await page.evaluate(
+    (src) => ui.update(src, { messageId: 'recover', streaming: true }),
+    start + controls,
+  )
+  await frame.getByRole('slider').press('ArrowRight')
+  await frame.getByText('45', { exact: true }).waitFor()
+  await page.evaluate((tail) => {
+    ui.append(tail)
+    ui.finish()
+  }, unknown + end)
+  await partial.waitFor()
+  await frame.getByRole('slider').press('ArrowRight')
+  await frame.getByText('60', { exact: true }).waitFor()
+  await page.evaluate((src) => ui.update(src, { streaming: false }), start + controls + chart + end)
+  await partial.waitFor({ state: 'hidden' })
+  await frame.locator('svg rect').nth(3).waitFor()
+  await frame.getByRole('button', { name: '拿铁' }).click()
+  await frame.getByText('88', { exact: true }).waitFor()
+  await frame.getByRole('switch').check()
+  await frame.getByText('96', { exact: true }).waitFor()
+  assert.equal(await frame.locator('svg rect').nth(1).getAttribute('fill'), '#4f46e5')
+  assert.equal(await frame.locator('svg').first().getAttribute('viewBox'), '0 0 320 130')
+  await page.evaluate(
+    (src) => ui.update(src, { messageId: 'broken', streaming: false }),
+    start + controls + unknown + end,
+  )
   await page.getByText('This interactive section could not run.').waitFor()
+  assert.equal(await frame.getByRole('slider').count(), 0)
   await page.evaluate(() => {
     ui.update(
       '\x60\x60\x60openblocks\n<Stack><img src="https://example.invalid/tracker" alt="Description"/><input type="password" /></Stack>\n\x60\x60\x60',

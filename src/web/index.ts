@@ -15,6 +15,7 @@ export type { Appearance, Palette } from './frame.js'
 export type Options = Appearance &
   Omit<SessionOptions, 'onUpdate'> & {
     onError?: (message: string, id: string) => void
+    onWarning?: (message: string, id: string) => void
     onState?: (state: Choices) => void
   }
 export type ContentOptions = Options & {
@@ -38,9 +39,13 @@ export function createRenderer(options: Options = {}) {
         return
       }
       for (const v of result.views) {
-        if (!v.pending) views.set(v.id, v)
-        frames.get(v.id)?.update(v)
-        if (v.error && !v.pending) options.onError?.(v.error, v.id)
+        if (v.pending) continue
+        const previous = views.get(v.id)
+        const visible = v.warning && !v.tree && previous?.tree ? { ...v, tree: previous.tree } : v
+        views.set(v.id, visible)
+        frames.get(v.id)?.update(visible)
+        if (v.warning && previous?.warning !== v.warning) options.onWarning?.(v.warning, v.id)
+        if (v.error) options.onError?.(v.error, v.id)
       }
       if (result.choices && options.onState) options.onState(result.choices)
     },
@@ -78,7 +83,8 @@ export function createRenderer(options: Options = {}) {
           const existing = views.get(b.id)
           if (existing) frame.update(existing)
         }
-        if (broken || b.error) frames.get(b.id)?.update({ id: b.id, error: b.error || 'Stopped' })
+        if (broken || b.error === 'limit')
+          frames.get(b.id)?.update({ id: b.id, error: b.error || 'Stopped' })
         ready.push(b)
       }
       session.render(ready)

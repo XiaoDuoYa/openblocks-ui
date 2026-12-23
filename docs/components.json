@@ -45,7 +45,8 @@
     "Sheet": "open title onClose"
   },
   "graphics": {
-    "Scene": "w h bg label playing onPoint(x,y), contains SVG",
+    "Scene": "w h bg label playing onPoint(x,y), contains native SVG elements",
+    "svg": "lowercase native <svg viewBox=\"0 0 320 130\">, use fill=\"currentColor\" on text",
     "Gradient": "id colors radial",
     "Label": "x y size color halo",
     "Arrow": "from and to [x,y] color",

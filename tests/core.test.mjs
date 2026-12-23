@@ -6,6 +6,7 @@ import { markdown, openBlocksPlugin } from 'openblocks-ui/markdown'
 import { getSystemPrompt, withOpenBlocks, catalog } from 'openblocks-ui/prompt'
 import MarkdownIt from 'markdown-it'
 import { createVM } from '../dist/vm.js'
+import { controls, chart } from './stream-sample.mjs'
 
 const fence = (code) => '\x60\x60\x60openblocks\n' + code + '\n\x60\x60\x60'
 const blocks = (txt, pending = false) => parseMessage(txt, pending).filter((p) => p.kind === 'block')
@@ -238,4 +239,98 @@ test('all example responses execute and validate in both locales', async (t) => 
         vm.dispose()
       }
     }
+})
+
+test('early slider stays live across chart arrival, fence closure and repeated final frames', async (t) => {
+  const vm = await guest(t)
+  const draft = render(vm, { code: controls, pending: true }).views[0]
+  const slider = visit(draft.tree).find((n) => n.attrs?.type === 'range').events.onChange
+  assert.equal(input(vm, slider, 3).choices.cups, 3)
+  for (let n = 0; n <= chart.length; n += 13) {
+    const next = render(vm, { code: controls + chart.slice(0, n), pending: true })
+    assert.equal(
+      next.views.some((v) => v.error && !v.pending),
+      false,
+    )
+  }
+  render(vm, { code: controls + chart, pending: true })
+  const before = input(vm, slider, 4)
+  assert.equal(before.choices.cups, 4)
+  assert.equal(visit(before.views[0].tree).filter((e) => e.tag === 'rect').length, 4)
+  render(vm, controls + chart)
+  assert.deepEqual(render(vm, controls + chart).views, [])
+  const done = input(vm, slider, 5)
+  assert.equal(done.choices.cups, 5)
+  assert.match(texts(done.views[0].tree), /Total75/)
+})
+test('SVG and Svg use native safe nodes, preserving registered overrides and literal text', async (t) => {
+  const vm = await guest(t)
+  for (const name of ['SVG', 'Svg']) {
+    const result = render(
+      vm,
+      'return <' + name + ' width={320} height={130}><text>SVG &amp; Svg</text></' + name + '>',
+    )
+    const node = validateTree(result.views[0].tree)
+    assert.equal(node.tag, 'svg')
+    assert.equal(node.attrs.viewBox, '0 0 320 130')
+    assert.equal(node.attrs.fill, 'currentColor')
+    assert.equal(texts(node), 'SVG & Svg')
+  }
+  const original = render(vm, 'return <svg viewBox="1 2 3 4"><text>uppercase SVG</text></svg>')
+  assert.equal(original.views[0].tree.attrs.viewBox, '1 2 3 4')
+  const custom = await guest(t, { components: { SVG: 'return <b>host</b>' } })
+  assert.equal(texts(render(custom, '<SVG/>').views[0].tree), 'host')
+  assert.match(render(vm, '<SVG><foreignObject/></SVG>').views[0].error, /Unsupported element/)
+})
+test('invalid appended JSX keeps live hook cells, closures and subscriptions, never a stale success', async (t) => {
+  const vm = await guest(t)
+  const head =
+    'const [n,set]=useState(1);const [linked,share]=useValue("linked",1);const click=useCallback(()=>{set(v=>v+1);share(v=>v+1)},[]);return <Stack><Button onClick={click}>Count {n} / {linked}</Button>'
+  const sibling =
+    'const [linked,set]=useValue("linked",1);return <Button onClick={()=>set(n=>n+1)}>Other {linked}</Button>'
+  const first = render(vm, { code: head, pending: true }, sibling)
+  const pick = (v) => visit(v.tree).find((n) => n.tag === 'button').events.onClick
+  const click = pick(first.views[0]),
+    other = pick(first.views[1])
+  assert.equal(input(vm, click).choices.linked, 2)
+  const invalid = head + '<Missing/></Stack>'
+  render(vm, { code: invalid, pending: true }, sibling)
+  assert.equal(input(vm, click).choices.linked, 3)
+  const final = render(vm, invalid, sibling)
+  assert.match(final.views[0].warning, /Missing/)
+  const dependent = input(vm, other)
+  assert.equal(texts(dependent.views[0].tree), 'Count 3 / 4')
+  assert.ok(dependent.views[0].warning)
+  for (const append of [
+    '<b onClick={()=>',
+    '<script>bad</script></Stack>',
+    '{useValue("leak",5)[0]}<span>{missingVariable}</span></Stack>',
+  ]) {
+    const bad = render(vm, head + append, sibling)
+    assert.equal(bad.views[0].id, 'b0')
+    assert.ok(bad.views[0].warning)
+    assert.equal(bad.choices.leak, undefined)
+  }
+  const fixed = render(vm, head + '<Caption>Done</Caption></Stack>', sibling)
+  assert.equal(texts(fixed.views[0].tree), 'Count 3 / 4Done')
+  assert.equal(fixed.views[0].warning, undefined)
+  const result = input(vm, click)
+  assert.equal(texts(result.views[0].tree), 'Count 4 / 5Done')
+  assert.equal(texts(result.views[1].tree), 'Other 5')
+  const replaced = render(vm, 'return <Missing/>', sibling)
+  assert.ok(replaced.views[0].error)
+  assert.equal(replaced.views[0].warning, undefined)
+  assert.deepEqual(input(vm, click).views, [])
+})
+test('rejected first renders leave no handlers or choices, and hard limits drop a prefix', async (t) => {
+  const vm = await guest(t)
+  const bad = render(vm, 'const [x]=useValue("unpublished",123);return <Unknown/>')
+  assert.ok(bad.views[0].error)
+  assert.deepEqual(bad.choices, {})
+  const first = render(vm, { code: controls, pending: true })
+  const slider = visit(first.views[0].tree).find((n) => n.attrs?.type === 'range').events.onChange
+  const tooLong = render(vm, controls + ' '.repeat(limits.characters))
+  assert.ok(tooLong.views[0].error)
+  assert.equal(tooLong.views[0].warning, undefined)
+  assert.deepEqual(input(vm, slider, 6).views, [])
 })

@@ -12,6 +12,8 @@ export interface View {
   id: string
   tree?: Tree
   error?: string
+  /** The last valid region remains interactive after a rejected continuation. */
+  warning?: string
   pending?: boolean
 }
 export interface Interaction {

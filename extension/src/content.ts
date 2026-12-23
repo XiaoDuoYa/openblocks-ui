@@ -8,7 +8,7 @@ const l = (cn: string, en: string) => (zh ? cn : en)
 const marker = '[OpenBlocks v1]'
 const prompt =
   getSystemPrompt('minimal') +
-  '\nStart the code in each openblocks fence with // @openblocks on a separate line. Always use an explicit return. Use Button, Slider, Switch or Tabs (options, value, onChange), Chart, Metric and SVG where useful.'
+  '\nStart the code in each openblocks fence with // @openblocks on a separate line. Always use an explicit return. Use Button, Slider, Switch, Tabs (options, value, onChange), Metric (tone="good", "warn" or "bad") or Chart (kind="bar", data, labels) where useful.'
 
 function bridge(): Transport {
   const target = chrome.runtime.getURL('bridge.html')
@@ -67,11 +67,44 @@ function enhance(el: Input, manual: boolean) {
   selection?.addRange(range)
   return document.execCommand('insertText', false, suffix)
 }
+// A finished answer may be re-highlighted as one element per line. Reading
+// textContent alone in that case can extend a leading // comment over the
+// whole program. innerText is also unreliable on our hidden source nodes.
+function codeText(code: Element) {
+  const lines = 'div,li,.line,.token-line,[data-line]'
+  if (!code.querySelector('br,' + lines)) return code.textContent || ''
+  let text = ''
+  let boundary = false
+  const append = (part: string) => {
+    if (!part) return
+    if (boundary && text && !text.endsWith('\n') && !part.startsWith('\n')) text += '\n'
+    text += part
+    boundary = false
+  }
+  function walk(node: Node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      append(node.textContent || '')
+      return
+    }
+    if (!(node instanceof Element)) return
+    if (node.localName === 'br') {
+      append('\n')
+      return
+    }
+    if (node.matches('.line-number,.linenumber,.hljs-ln-numbers,[data-line-number-gutter]')) return
+    const line = node.matches(lines)
+    if (line) boundary = true
+    node.childNodes.forEach(walk)
+    if (line) boundary = true
+  }
+  code.childNodes.forEach(walk)
+  return text
+}
 function sources(owner: Element) {
   return [...owner.querySelectorAll<HTMLElement>('pre')]
     .flatMap((pre) => {
       const code = pre.querySelector('code') ?? pre
-      const source = code.textContent || ''
+      const source = codeText(code)
       const info = [pre, code, pre.parentElement].some(
         (el) =>
           el?.classList.contains('language-openblocks') ||
@@ -117,7 +150,19 @@ function answer(owner: Element) {
     let moved = false
     for (const [index, { wrapper }] of items.entries()) {
       const id = 'b' + index
-      if (slots.get(id)?.raw === wrapper && slots.get(id)?.box.isConnected) continue
+      const current = slots.get(id)
+      if (current?.raw === wrapper && current.box.isConnected) continue
+      // Replacing syntax-highlighted siblings should leave a focused iframe
+      // mounted. Retarget the Source button instead of recreating the frame.
+      if (current && current.box.isConnected && current.box.nextElementSibling === wrapper) {
+        current.raw.style.display = current.restore
+        delete current.raw.dataset.obDisplay
+        current.raw = wrapper
+        current.restore = wrapper.dataset.obDisplay ?? wrapper.style.display
+        wrapper.dataset.obDisplay = current.restore
+        wrapper.style.display = current.mount.hidden ? current.restore : 'none'
+        continue
+      }
       remove(id)
       moved = true
       const box = document.createElement('div'),
@@ -135,9 +180,10 @@ function answer(owner: Element) {
       // Highlighting libraries sometimes clone the hidden node verbatim.
       const restore = wrapper.dataset.obDisplay ?? wrapper.style.display
       wrapper.dataset.obDisplay = restore
+      const slot = { mount, box, raw: wrapper, restore }
       const toggle = (source: boolean) => {
         swap.textContent = source ? l('交互', 'Preview') : l('源码', 'Source')
-        wrapper.style.display = source ? restore : 'none'
+        slot.raw.style.display = source ? slot.restore : 'none'
         mount.hidden = source
       }
       swap.onclick = () => toggle(!mount.hidden)
@@ -145,7 +191,7 @@ function answer(owner: Element) {
       head.append(swap)
       box.append(head, mount)
       wrapper.before(box)
-      slots.set(id, { mount, box, raw: wrapper, restore })
+      slots.set(id, slot)
     }
     for (const id of slots.keys()) if (!items[Number(id.slice(1))]) remove(id)
     const blocks = items.map(({ source }, i) => ({
@@ -237,7 +283,7 @@ function start(host: Site) {
       refresh = input ? compose(input) : undefined
     }
     position()
-    const live = new Set<Element>()
+    const live = new Map<Element, ReturnType<typeof sources>>()
     for (const root of document.querySelectorAll(site.assistant)) {
       if (
         root.closest(
@@ -248,9 +294,14 @@ function start(host: Site) {
         continue
       const items = sources(root)
       if (!items.length) continue
-      live.add(root)
-      if (!groups.has(root)) groups.set(root, answer(root))
-      groups.get(root)!.update(items)
+      // Keep the conversation boundary when only the Markdown body changes.
+      // Source discovery stays confined to the same assistant-only nodes.
+      const owner = site.name === 'DeepSeek' ? (root.closest('.ds-message') ?? root) : root
+      live.set(owner, [...(live.get(owner) ?? []), ...items].slice(0, limits.blocks))
+    }
+    for (const [owner, items] of live) {
+      if (!groups.has(owner)) groups.set(owner, answer(owner))
+      groups.get(owner)!.update(items)
     }
     for (const [root, group] of groups)
       if (!live.has(root)) {

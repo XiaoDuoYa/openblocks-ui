@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { controls, chart } from './stream-sample.mjs'
 import { buildSync } from 'esbuild'
 import assert from 'node:assert/strict'
 import { resolve, join } from 'node:path'
@@ -110,9 +111,75 @@ export async function extensionTest() {
     await raw.evaluate((e) => e.replaceWith(e.cloneNode(true)))
     await first.getByText('Plus').click()
     await last.getByText('10', { exact: true }).waitFor()
+    // Replace the body as a chat renderer would, then highlight a completed
+    // response with nested line spans. Use the same handler after the settle delay.
+    const streamArea = page.locator('#answer')
+    await streamArea.evaluate((e, code) => {
+      const pre = document.createElement('pre'),
+        body = document.createElement('code')
+      body.textContent = code
+      pre.append(body)
+      e.replaceChildren(pre)
+    }, controls)
+    await first.getByRole('slider', { name: 'Cups' }).waitFor()
+    await first.getByRole('slider').press('ArrowRight')
+    await first.getByText('45', { exact: true }).waitFor()
+    // The 650 ms idle heuristic must not delete an incomplete but usable view.
+    await streamArea.getByText(/last working controls/).waitFor()
+    await first.getByRole('slider').press('ArrowRight')
+    await first.getByText('60', { exact: true }).waitFor()
+    await streamArea.evaluate((el, code) => {
+      window.streamFrame = el.querySelector('iframe')
+      const replacement = document.createElement('pre')
+      const content = document.createElement('code')
+      for (const text of code.split('\n')) {
+        const line = document.createElement('span')
+        line.className = 'line'
+        const token = document.createElement('span')
+        token.textContent = text
+        line.append(token)
+        content.append(line)
+      }
+      replacement.append(content)
+      el.querySelector('pre').replaceWith(replacement)
+    }, controls + chart)
+    await first.locator('svg rect').nth(3).waitFor()
+    assert.ok(await streamArea.evaluate((el) => el.querySelector('iframe') === window.streamFrame))
+    await page.waitForTimeout(790)
+    await first.getByRole('switch').check()
+    await first.getByText('68', { exact: true }).waitFor()
+    await streamArea.getByText('Source', { exact: true }).click()
+    assert.ok(await streamArea.locator('pre').isVisible())
+    await streamArea.getByText('Preview', { exact: true }).click()
+    await streamArea.evaluate((el, code) => {
+      const root = document.createElement('div')
+      root.className = 'ds-markdown'
+      root.id = 'answer'
+      const pre = document.createElement('pre'),
+        body = document.createElement('code')
+      for (const line of code.split('\n'))
+        body.append(document.createTextNode(line), document.createElement('br'))
+      pre.append(body)
+      root.append(pre)
+      el.replaceWith(root)
+    }, controls + chart)
+    await first.getByText('68', { exact: true }).waitFor()
+    await first.getByRole('button', { name: '拿铁' }).click()
+    await first.getByText('96', { exact: true }).waitFor()
+    await streamArea
+      .locator('pre code')
+      .evaluate((el, s) => (el.textContent = s), controls + chart + '\ninvalid trailing code :')
+    await streamArea.getByText(/last working controls/).waitFor()
+    await first.getByRole('slider').press('ArrowRight')
+    await first.getByText('120', { exact: true }).waitFor()
+    await streamArea.locator('pre code').evaluate((el, s) => (el.textContent = s), controls + chart)
+    await streamArea.getByText(/last working controls/).waitFor({ state: 'hidden' })
+    await first.getByText('120', { exact: true }).waitFor()
     await textarea.fill('How many?')
     await button.click()
     assert.match(await textarea.inputValue(), /^How many\?\n\n\[OpenBlocks v1\]/)
+    assert.match(await textarea.inputValue(), /lowercase <svg/)
+    assert.doesNotMatch(await textarea.inputValue(), /Metric and SVG/)
     assert.equal(await page.locator('output').textContent(), '')
     await button.click()
     assert.equal(await textarea.inputValue(), 'How many?')
