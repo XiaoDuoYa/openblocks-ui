@@ -8,16 +8,14 @@ Bring generative UI to the AI you already use. Turn answers into interactive cha
 
 Inspired by [OpenAI’s engineering article on Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/). OpenBlocks UI is an independent project with no OpenAI affiliation.
 
-**🤖 Don't want to read the docs? Ask your AI. · 不想看文档？直接问 AI。**
+---
 
-```text
-Read the OpenBlocks UI documentation at:
-https://github.com/XiaoDuoYa/openblocks-ui
-Help me get started in my language. Ask which AI website or app I use,
-then recommend the simplest option: browser extension, online demo,
-or SDK integration. Walk me through setup and a first interactive answer.
-If you cannot access the docs, ask me to paste them. Do not guess site support.
-```
+> [!TIP]
+> **🤖 Don't want to read the docs? Ask your AI. · 不想看文档？直接问 AI。**
+>
+> ```text
+> Read https://github.com/XiaoDuoYa/openblocks-ui/blob/main/GETTING_STARTED.md and help me get started with OpenBlocks UI.
+> ```
 
 > [!IMPORTANT]
 > **[🧩 Get the browser extension](#browser-extension) · [下载扩展](README.zh-CN.md#浏览器扩展)**<br>No coding, no self-hosting, no extra API key on compatible chat websites.<br>在兼容的聊天网站上，无需编程、无需部署、无需额外 API Key。
