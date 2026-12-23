@@ -1,5 +1,5 @@
-// Browser-only preferences. Never serialize the connection or accept it from
-// a URL, imported chat, model response or shared storage.
+// Browser-only preferences. Only the explicit device storage option may
+// persist credentials. Never source a connection from URLs or chat history.
 export const providers = {
   deepseek: {
     name: 'DeepSeek',
@@ -7,7 +7,12 @@ export const providers = {
     url: 'https://api.deepseek.com',
     protocol: 'deepseek',
   },
-  openai: { name: 'OpenAI', model: 'gpt-6.2-sol', url: 'https://api.openai.com/v1', protocol: 'chat' },
+  openai: {
+    name: 'OpenAI',
+    model: 'gpt-6.2-sol',
+    url: 'https://api.openai.com/v1',
+    protocol: 'chat',
+  },
   anthropic: {
     name: 'Claude',
     model: 'claude-sonnet-4-6',
@@ -58,7 +63,7 @@ export function normalizedBaseURL(input: string, protocol: Protocol) {
 
 export async function connection(config: Connection): Promise<Connection> {
   const service = providers[config.provider]
-  if (!service) throw Error('provider')
+  if (!Object.hasOwn(providers, config.provider) || !service) throw Error('provider')
   const custom = config.provider === 'custom'
   const protocol = custom ? (config.protocol === 'messages' ? 'messages' : 'chat') : service.protocol
   const baseURL = custom ? normalizedBaseURL(config.baseURL, protocol) : service.url
@@ -66,7 +71,8 @@ export async function connection(config: Connection): Promise<Connection> {
   if (!model || model.length > 200 || /\s/.test(model)) throw Error('model')
   const key = config.key.trim()
   if (!key && !(custom && loopback(new URL(baseURL)))) throw Error('key')
-  if (/[^\x21-\x7e]/.test(key)) throw Error('key')
+  if (key.length > 4096 || /[^\x21-\x7e]/.test(key)) throw Error('key')
+  if (baseURL.length > 2048) throw Error('url')
   const route = custom ? await endpointID(protocol, baseURL) : config.provider
   return Object.freeze({ provider: config.provider, protocol, baseURL, key, model, route })
 }

@@ -57,7 +57,7 @@ function Sample({ index, zh }: { index: number; zh: boolean }) {
     if (!streaming) return
     const timer = setInterval(
       () => setLimit((p) => Math.min(p + Math.ceil(text.length / 140), text.length)),
-      34,
+      34
     )
     return () => clearInterval(timer)
   }, [streaming, text])
@@ -132,8 +132,8 @@ export const Welcome = () => {
   const [index, select] = useState(() =>
     Math.max(
       0,
-      examples.findIndex((item) => location.hash === '#' + item.id),
-    ),
+      examples.findIndex((item) => location.hash === '#' + item.id)
+    )
   )
   const scroll = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -161,7 +161,11 @@ export const Welcome = () => {
           <span>OpenBlocks UI</span>
         </div>
         <div className="ob-tools">
-          <button type="button" aria-label="Language" onClick={() => setLocale(zh ? 'en-US' : 'zh-CN')}>
+          <button
+            type="button"
+            aria-label="Language"
+            onClick={() => setLocale(zh ? 'en-US' : 'zh-CN')}
+          >
             {zh ? 'EN' : '中文'}
           </button>
           <button
@@ -200,7 +204,9 @@ export const Welcome = () => {
             </nav>
             <Sample key={index + '-' + zh} index={index} zh={zh} />
             <footer>
-              <span>{zh ? '本地示例 · 不消耗 API 额度' : 'Local example · No API calls'}</span>
+              <span>
+                {zh ? '查看源码，了解这条回答的写法。' : 'Choose Source to see the full reply.'}
+              </span>
               <button type="button" onClick={toggle}>
                 {zh ? '用自己的模型对话' : 'Chat with your model'}　→
               </button>
@@ -216,8 +222,8 @@ export const Welcome = () => {
           <ChatInput sessionId={null} />
           <p>
             {zh
-              ? '消息直接发送到所选服务商，可能产生费用。刷新页面会清除密钥。'
-              : 'Messages go directly to your provider. Usage may incur charges. Reloading clears your key.'}
+              ? '浏览器直连所选服务商，可能产生费用。请使用限额测试密钥。'
+              : 'Your browser connects directly to your provider. Use a restricted test key. Charges may apply.'}
           </p>
           <button type="button" className="ob-back" onClick={toggle}>
             {zh ? '体验离线示例' : 'Explore offline examples'}

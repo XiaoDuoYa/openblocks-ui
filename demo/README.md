@@ -28,7 +28,7 @@ Go to **New chat → Connect model**. Use a restricted test key issued by your p
 
 Use a trusted HTTPS base URL including the version path, such as `https://api.example.com/v1`. A matching full endpoint works too. The client appends `/chat/completions` or `/messages` once. Localhost and 127.0.0.1 can use HTTP and omit the key. The browser may require explicit local network access. There is no open relay. Services that reject cross-origin browser requests require their own supported gateway. Use only providers you trust and keep production keys server-side.
 
-A key stays in the page's memory until **Clear key** or reload. Changing destinations starts a separate chat. Only the selected provider receives the text of a live request. Provider charges may apply. Previous chats and attachments are kept in the browser's `openblocks-demo` IndexedDB database. The five examples do not access this history. See [Security](../SECURITY.md).
+**Remember key on this device** starts unchecked. By default, the key is kept only for the current page. If you opt in, the connection is encrypted locally and restored on reload. Uncheck it and save to keep using this key for the current page only. **Clear key** or **Clear all keys** removes stored connections and disconnects the page. This preference is specific to the browser profile and origin. Other users of the profile can use saved connections. Changing destinations starts a separate chat. Only the selected provider receives the text of a live request. Provider charges may apply. Previous chats and attachments are kept in the browser's `openblocks-demo` IndexedDB database. The five examples do not access this history. See [Security](../SECURITY.md).
 
 ## Hosting
 

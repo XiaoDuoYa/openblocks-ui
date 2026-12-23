@@ -57,7 +57,9 @@ export async function providerTest(browser, local) {
         headers,
         contentType: 'text/event-stream',
         body:
-          'data: ' + JSON.stringify({ choices: [{ delta: { content: 'Interrupted text' } }] }) + '\n\n',
+          'data: ' +
+          JSON.stringify({ choices: [{ delta: { content: 'Interrupted text' } }] }) +
+          '\n\n',
       })
     const items = url.endsWith('/messages') ? messages(source) : chunks(source)
     return route.fulfill({
@@ -127,7 +129,7 @@ export async function providerTest(browser, local) {
       assert.equal(call.body.messages.filter((m) => m.role === 'user').length, 1)
       assert.doesNotMatch(
         JSON.stringify(call.body),
-        /deepseek_web_search|latest_reminder|Private reasoning|该助手为DeepSeek|fixture-/,
+        /deepseek_web_search|latest_reminder|Private reasoning|该助手为DeepSeek|fixture-/
       )
       assert.equal(JSON.stringify(call.body).split('[OpenBlocks v1]').length, 2)
       assert.equal(call.auth, provider === 'anthropic' ? undefined : 'Bearer ' + token)
@@ -141,7 +143,7 @@ export async function providerTest(browser, local) {
         const next = await send('Try another value')
         assert.deepEqual(
           next.body.messages.map((m) => m.role),
-          ['system', 'user', 'assistant', 'user'],
+          ['system', 'user', 'assistant', 'user']
         )
       }
     }
@@ -188,20 +190,76 @@ export async function providerTest(browser, local) {
     assert.equal(await p.locator('[data-model-picker]').getAttribute('data-connected'), 'false')
     assert.doesNotMatch(
       await p.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
-      /fixture-|only-different|no-real-secret/,
+      /fixture-|only-different|no-real-secret/
     )
     await p.reload()
     await p.locator('[data-action=chat]').click()
     await p.locator('[data-model-picker][data-connected=false]').waitFor()
+    // Remembering is an explicit, per-destination decision. Exercise a real
+    // reload, including Web Crypto key persistence in this temporary profile.
+    const remember = form.locator('[name=remember]')
+    const connectAgain = async () => {
+      await form.locator('button[type=submit]').click()
+      await form.waitFor({ state: 'hidden' })
+    }
+    const reload = async () => {
+      const before = sent.length
+      await p.reload()
+      await p.locator('[data-action=chat]').click()
+      assert.equal(sent.length, before, 'Restoring credentials must not send requests')
+    }
+    await open('openai')
+    assert.equal(await remember.isChecked(), false)
+    await model.fill('kept-model')
+    await secret.fill('private-fixture-a')
+    await remember.check()
+    await connectAgain()
+    const storage = await p.evaluate(() => JSON.stringify([localStorage, sessionStorage]))
+    assert.match(storage, /openblocks:connections/)
+    assert.doesNotMatch(storage, /private-fixture-a|kept-model/)
+    await reload()
+    await p.locator('[data-model-picker]').filter({ hasText: 'kept-model' }).waitFor()
+    assert.equal((await send('Use my saved choice')).auth, 'Bearer private-fixture-a')
+    await open('custom')
+    assert.equal(await remember.isChecked(), false)
+    await base.fill('https://second.example/tenantA/v1')
+    await model.fill('another')
+    await secret.fill('private-fixture-b')
+    await remember.check()
+    await connectAgain()
+    await reload()
+    assert.equal((await send('Second endpoint')).auth, 'Bearer private-fixture-b')
+    await open('custom')
+    await base.fill('https://second.example/tenantB/v1')
+    assert.equal(await remember.isChecked(), false)
+    await form.locator('button[type=submit]').click()
+    await form.getByRole('alert').waitFor()
+    await form.locator('[name=provider][value=openai]').check()
+    assert.equal(await remember.isChecked(), true)
+    assert.equal(await secret.inputValue(), '')
+    await remember.uncheck()
+    await connectAgain()
+    assert.equal((await send('In memory')).auth, 'Bearer private-fixture-a')
+    await reload()
+    await p.locator('[data-model-picker][data-connected=false]').waitFor()
+    await open('custom')
+    assert.equal(await remember.isChecked(), true)
+    await connectAgain()
+    await open('custom')
+    await form.getByText('Clear key', { exact: true }).click()
+    await form.waitFor({ state: 'hidden' })
+    assert.equal(await p.evaluate(() => localStorage.getItem('openblocks:connections:v1')), null)
+    await reload()
+    await p.locator('[data-model-picker][data-connected=false]').waitFor()
     assert.deepEqual(issues, [])
     console.log(
-      '✓ Provider fixtures · OpenAI, Gemini, Claude, OpenRouter, custom, model list, linked state, key and history boundaries, errors',
+      '✓ Provider fixtures · OpenAI, Gemini, Claude, OpenRouter, custom, model list, linked state, key and history boundaries, errors, opt-in restoration and clearing'
     )
   } catch (error) {
     console.error(
       'Provider test:',
       (await p.locator('body').innerText()).slice(-470),
-      sent.map((x) => x.url),
+      sent.map((x) => x.url)
     )
     throw error
   } finally {

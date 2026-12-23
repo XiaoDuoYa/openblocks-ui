@@ -1,7 +1,7 @@
 .dialog {
   --modal-header-gap: 7px;
   width: 760px;
-  height: 510px;
+  height: 550px;
   max-height: calc(100vh - 32px);
   padding: 19px 24px 22px;
 }
@@ -377,6 +377,6 @@
 }
 @media (min-width: 768px) {
   .dialog:has(input[name='base']) {
-    height: 655px;
+    height: 700px;
   }
 }

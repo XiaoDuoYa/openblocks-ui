@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import type { Connection } from './api/connection.js'
+import { destination, type Connection } from './api/connection.js'
+import { clearLocal, restore, saveLocal, STORAGE } from './api/remember.js'
 import type { TtsVoice } from './api/speech.js'
 import { normalizeLocation, type UserLocation } from './location.js'
 
@@ -8,11 +9,12 @@ export type Locale = 'zh-CN' | 'en-US'
 /** 主题偏好；默认跟随系统 */
 export type ThemePreference = 'light' | 'dark' | 'system'
 
-/** API Key 仅存于当前页内存，展示偏好可在本机保留。 */
+/** 连接默认只在当前页面使用。用户可按接口单独选择记住密钥。 */
 type Settings = {
   // Only native DeepSeek features can read apiKey.
   apiKey: string | null
   connection: Connection | null
+  remembered: Connection[]
   locale: Locale
   themePreference: ThemePreference
   location: UserLocation | null
@@ -95,6 +97,7 @@ const initialTtsVoice = (): TtsVoice => (read(KEYS.ttsVoice) === 'tide' ? 'tide'
 export const useSettings = create<Settings>(() => ({
   apiKey: null,
   connection: null,
+  remembered: [],
   locale: initialLocale(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
@@ -130,12 +133,56 @@ export const setTtsVoice = (ttsVoice: TtsVoice) => {
   useSettings.setState({ ttsVoice })
 }
 
-export const setConnection = (connection: Connection | null) => {
+function applyConnection(connection: Connection | null, remembered: Connection[]) {
   useSettings.setState({
     connection,
+    remembered,
     apiKey: connection?.provider === 'deepseek' ? connection.key : null,
   })
 }
+
+export async function restoreConnections() {
+  try {
+    const { active, choices } = await restore()
+    if (!useSettings.getState().connection) applyConnection(active, choices)
+  } catch {
+    /* Disabled storage or a lost device key must not block the demo. */
+  }
+}
+
+export async function setConnection(next: Connection | null, remember = false) {
+  const { remembered } = useSettings.getState()
+  if (!next) {
+    try {
+      clearLocal()
+    } catch {
+      if (remembered.length) throw Error('storage')
+    }
+    applyConnection(null, [])
+    return
+  }
+  try {
+    await saveLocal(next, remember)
+  } catch {
+    if (remember || remembered.length) throw Error('storage')
+  }
+  const rest = remembered.filter((profile) => destination(profile) !== destination(next))
+  applyConnection(next, remember ? [next, ...rest] : rest)
+}
+
+// Clearing keys in one tab also disconnects remembered keys in other tabs.
+// A storage event can never silently select another endpoint.
+window.addEventListener('storage', (event) => {
+  if (event.key !== STORAGE && event.key !== null) return
+  const { connection, remembered } = useSettings.getState()
+  if (!remembered.length) return
+  applyConnection(
+    connection && remembered.some((c) => destination(c) === destination(connection))
+      ? null
+      : connection,
+    []
+  )
+})
 
 export const setThinking = (thinking: boolean) => {
   write(KEYS.thinking, String(thinking))

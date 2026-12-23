@@ -8,6 +8,7 @@ import {
   compatible,
   providers,
   loopback,
+  type Connection,
   type Provider,
   type Protocol,
 } from '../../services/api/connection.js'
@@ -21,6 +22,10 @@ export const ApiKeyField = () => {
   const zh = useSettings((s) => s.locale === 'zh-CN')
   const say = (cn: string, en: string) => (zh ? cn : en)
   const saved = useSettings((s) => s.connection)
+  const profiles = useSettings((s) => s.remembered)
+  const [remember, rememberKey] = useState(
+    () => !!saved && profiles.some((c) => c.route === saved.route)
+  )
   const active = useChatStore((s) => (s.activeId ? s.sessionCache[s.activeId] : null))
   const busy = useChatStore((s) => Object.keys(s.streaming).length > 0)
   const [provider, select] = useState<Provider>(saved?.provider ?? 'deepseek')
@@ -34,8 +39,13 @@ export const ApiKeyField = () => {
   const controller = useRef<AbortController>()
   const custom = provider === 'custom'
   const native = provider === 'deepseek'
-  const same =
-    saved && provider === saved.provider && base === saved.baseURL && protocol === saved.protocol
+  const matches = (c: Connection) =>
+    provider === c.provider && base === c.baseURL && protocol === c.protocol
+  const same = saved && matches(saved) ? saved : profiles.find(matches)
+  const storageError = say(
+    '浏览器未能更新本地密钥。请检查网站存储权限，或取消勾选后重试。',
+    'Could not update saved keys. Check site storage permissions or uncheck Remember and retry.'
+  )
   let local = false
   try {
     local = custom && loopback(new URL(base))
@@ -47,8 +57,22 @@ export const ApiKeyField = () => {
     enter('')
     models([])
     report('')
+    rememberKey(false)
+  }
+  function useProfile(profile: Connection) {
+    reset()
+    select(profile.provider)
+    host(profile.baseURL)
+    format(profile.protocol)
+    choose(profile.model)
+    rememberKey(profiles.some((c) => c.route === profile.route))
   }
   function changeProvider(next: Provider) {
+    const profile = saved?.provider === next ? saved : profiles.find((c) => c.provider === next)
+    if (profile) {
+      useProfile(profile)
+      return
+    }
     const preset = providers[next]
     reset()
     select(next)
@@ -69,7 +93,7 @@ export const ApiKeyField = () => {
         model: list ? 'list-models' : model,
         baseURL: base,
         protocol,
-        key: key || (same ? saved.key : ''),
+        key: key || same?.key || '',
       })
       if (list) {
         const items = await listModels(next, ctrl.signal)
@@ -82,28 +106,29 @@ export const ApiKeyField = () => {
       if (ctrl.signal.aborted) return
       if (Object.keys(useChatStore.getState().streaming).length) return
       stopReadAloud()
-      setConnection(next)
+      await setConnection(next, remember)
       if (active && !compatible(active.destination, next)) newChat()
       closeSettings()
     } catch (e) {
       if (ctrl.signal.aborted && ctrl.signal.reason !== 'timeout') return
       const reason = e instanceof Error ? e.message : ''
-      if (reason === 'key') report(t('apiKeyInvalid'))
+      if (reason === 'storage') report(storageError)
+      else if (reason === 'key') report(t('apiKeyInvalid'))
       else if (reason === 'model') report(say('请输入有效的模型 ID。', 'Enter a valid model ID.'))
       else if (e instanceof TypeError || ['url', 'https', 'protocol'].includes(reason))
         report(
           say(
             '请输入对应格式的 HTTPS 接口地址，不包含密钥、参数或片段。',
-            'Use an HTTPS base URL matching the API format, without credentials, query or fragment.',
-          ),
+            'Use an HTTPS base URL matching the API format, without credentials, query or fragment.'
+          )
         )
       else if (e instanceof ApiError && [401, 403].includes(e.status ?? 0)) report(t('apiKeyInvalid'))
       else if (list)
         report(
           say(
             '没有取到模型列表，可手动填写模型 ID。请检查服务是否允许浏览器访问。',
-            'Could not load models. Enter a model ID manually and check browser access.',
-          ),
+            'Could not load models. Enter a model ID manually and check browser access.'
+          )
         )
       else report(t('providerNetwork'))
     } finally {
@@ -112,8 +137,10 @@ export const ApiKeyField = () => {
     }
   }
   const status = say(
-    '请用限额测试密钥，刷新页面即可清除。',
-    'Use a restricted test key. Reloading clears it.',
+    remember ? '共用设备请勿勾选，本机用户可使用已保存的密钥。' : '仅在当前页面使用，刷新即清除。',
+    remember
+      ? 'Anyone using this browser profile can use the saved key.'
+      : 'This key clears on reload.'
   )
   return (
     <form
@@ -139,6 +166,34 @@ export const ApiKeyField = () => {
             </label>
           ))}
         </div>
+        {custom && profiles.some((c) => c.provider === 'custom') && (
+          <label>
+            <span>{say('已保存的接口', 'Saved endpoints')}</span>
+            <select
+              name="saved"
+              value={profiles.findIndex(matches)}
+              onChange={(e) => {
+                const choice = profiles[Number(e.target.value)]
+                if (choice) useProfile(choice)
+                else {
+                  reset()
+                  host('')
+                  choose('')
+                }
+              }}
+            >
+              <option value="-1">{say('新接口', 'New endpoint')}</option>
+              {profiles.map(
+                (c, i) =>
+                  c.provider === 'custom' && (
+                    <option key={c.route} value={i}>
+                      {c.baseURL} · {c.protocol}
+                    </option>
+                  )
+              )}
+            </select>
+          </label>
+        )}
         {custom && (
           <>
             <label>
@@ -181,6 +236,7 @@ export const ApiKeyField = () => {
             spellCheck={false}
             value={key}
             onChange={(e) => {
+              if (!key && same && e.target.value) rememberKey(false)
               enter(e.target.value)
               report('')
               models([])
@@ -227,10 +283,19 @@ export const ApiKeyField = () => {
           <small role="status">
             {say(
               '已获取 ' + options.length + ' 个模型。可在上方输入框选择或搜索。',
-              options.length + ' models available. Choose or type above.',
+              options.length + ' models available. Choose or type above.'
             )}
           </small>
         )}
+        <label className="ob-remember">
+          <input
+            type="checkbox"
+            name="remember"
+            checked={remember}
+            onChange={(e) => rememberKey(e.target.checked)}
+          />
+          <span>{say('在此设备记住密钥', 'Remember key on this device')}</span>
+        </label>
         <small>
           {status}{' '}
           {custom
@@ -244,7 +309,7 @@ export const ApiKeyField = () => {
           <small>
             {say(
               '切换服务商会开启新对话，保留原记录。',
-              'Changing providers starts a new chat. Previous conversations stay on this device.',
+              'Changing providers starts a new chat. Previous conversations stay on this device.'
             )}
           </small>
         )}
@@ -255,16 +320,22 @@ export const ApiKeyField = () => {
         )}
         {error && <div role="alert">{error}</div>}
         <div className="ob-connection-actions">
-          {saved && (
+          {(saved || profiles.length > 0) && (
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
                 stopReadAloud()
-                setConnection(null)
-                closeSettings()
+                try {
+                  await setConnection(null)
+                  closeSettings()
+                } catch {
+                  report(storageError)
+                }
               }}
             >
-              {say('清除密钥', 'Clear key')}
+              {profiles.length > 1 || profiles.some((c) => c.route !== saved?.route)
+                ? say('清除全部密钥', 'Clear all keys')
+                : say('清除密钥', 'Clear key')}
             </button>
           )}
           <button type="submit">

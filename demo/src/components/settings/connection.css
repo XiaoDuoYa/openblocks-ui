@@ -220,3 +220,22 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.ob-connect label.ob-remember {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.ob-connect label.ob-remember input {
+  accent-color: var(--dsw-alias-label-primary);
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.ob-connect .ob-remember + small {
+  margin-top: -7px;
+}
