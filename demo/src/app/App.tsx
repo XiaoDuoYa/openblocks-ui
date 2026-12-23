@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useDocumentTheme } from './theme.js'
 import { useTranslate } from '../i18n/index.js'
 import { useSettings } from '../services/settings.js'
 import { useIsMobile, useMobileViewport, usePreventPageScroll } from './viewport.js'
@@ -16,6 +17,7 @@ import { MobileHeader } from '../components/session/MobileHeader.js'
 import { Welcome } from '../components/session/Welcome.js'
 import { SettingsDialog } from '../components/settings/SettingsDialog.js'
 import { Toast } from '../components/base/Toast.js'
+import { ProjectLinks } from '../components/ProjectLinks.js'
 import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
 import { Button } from '../components/base/Button.js'
@@ -26,6 +28,7 @@ import { MobileSider, Sider } from '../components/sider/Sider.js'
 import styles from './App.module.css'
 
 export const App = () => {
+  useDocumentTheme()
   const t = useTranslate()
   const isMobile = useIsMobile()
   const locale = useSettings((state) => state.locale)
@@ -126,6 +129,7 @@ export const App = () => {
               <Welcome />
             )}
           </div>
+          <ProjectLinks />
         </main>
         <SearchPanel />
       </div>

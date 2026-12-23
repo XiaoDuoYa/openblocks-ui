@@ -1,0 +1,65 @@
+.ob-links-footer {
+  flex: none;
+  container-type: inline-size;
+  background: var(--dsw-alias-bg-base);
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+.ob-project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+}
+.ob-project-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--dsw-alias-label-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 24px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  padding: 7px 13px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.ob-project-links a:first-child {
+  color: var(--dsw-alias-label-primary);
+}
+.ob-project-links a:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+.ob-project-links a:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-text);
+  outline-offset: 2px;
+}
+@container (max-width:520px) {
+  .ob-project-links {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    justify-items: center;
+    gap: 5px 8px;
+    padding: 7px 10px max(7px, env(safe-area-inset-bottom));
+  }
+  .ob-project-links a {
+    font-size: 12px;
+    padding: 6px 11px;
+  }
+  .ob-project-links a:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-height: 550px) and (max-width: 767px) {
+  main:has(textarea:focus) .ob-links-footer {
+    display: none;
+  }
+}

@@ -123,6 +123,36 @@ async function gallery(browser) {
     return route.abort()
   })
   await page.goto(staticDemo)
+  const footer = page.locator('.ob-project-links')
+  const links = footer.locator('a')
+  const buttons = await links.evaluateAll((items) =>
+    items.map((a) => [a.innerText.trim(), a.href, a.target, a.rel, !!a.querySelector('svg')]),
+  )
+  assert.deepEqual(buttons, [
+    [
+      'XiaoDuoYa/openblocks-ui',
+      'https://github.com/XiaoDuoYa/openblocks-ui',
+      '_blank',
+      'noopener noreferrer',
+      true,
+    ],
+    ['@xiaoduoya_', 'https://x.com/xiaoduoya_', '_blank', 'noopener noreferrer', true],
+    ['heyxiaoduo.xyz', 'https://heyxiaoduo.xyz/', '_blank', 'noopener noreferrer', true],
+  ])
+  async function checkLinks(rows) {
+    const rects = await links.evaluateAll((items) =>
+      items.map((a) => {
+        const r = a.getBoundingClientRect()
+        return [r.left, r.top, r.right, r.bottom, innerWidth, innerHeight]
+      }),
+    )
+    assert.equal(new Set(rects.map((r) => r[1])).size, rows)
+    for (const [left, top, right, bottom, w, h] of rects)
+      assert.ok(left >= 0 && top >= 0 && right <= w && bottom <= h)
+    const body = await page.locator('.ob-history').boundingBox()
+    assert.ok(body.y + body.height <= Math.min(...rects.map((r) => r[1])))
+  }
+  await checkLinks(1)
   // Fresh installs start in English, even in a Chinese browser.
   await page.getByText('Point cloud', { exact: true }).first().waitFor()
   assert.equal(await page.locator('html').getAttribute('lang'), 'en-US')
@@ -171,6 +201,15 @@ async function gallery(browser) {
     )
   }
   await choose('shapes')
+  for (const colorScheme of ['dark', 'light']) {
+    await page.emulateMedia({ colorScheme })
+    await page.waitForFunction(
+      (theme) =>
+        document.body.classList.contains(theme) &&
+        document.querySelector('iframe').contentDocument.documentElement.dataset.theme === theme,
+      colorScheme,
+    )
+  }
   const cloud = a.locator('svg.ui-cloud')
   await cloud.locator('path[d*="M"]').first().waitFor({ state: 'attached' })
   const bitmap = PNG.sync.read(await cloud.screenshot())
@@ -309,6 +348,7 @@ async function gallery(browser) {
   await page.locator('[data-step="1"]').click()
   await page.locator('[data-example=shapes]').waitFor()
   await page.setViewportSize({ width: 320, height: 760 })
+  await checkLinks(2)
   for (const name of [
     'workshop',
     'skyline',

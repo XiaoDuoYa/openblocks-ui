@@ -21,6 +21,9 @@ The original DeepSeek code retains its MIT license, copyright (c) 2026
 DeepSeek. See demo/LICENSE and demo/LICENSING.md. This distribution is
 independent of DeepSeek. No provider endorsement is implied.
 
+The footer in demo/src/components/ProjectLinks.tsx uses Lucide icon paths
+(ISC and MIT). See the corresponding license text in THIRD_PARTY_NOTICES.txt.
+
 Binary distributions include THIRD_PARTY_NOTICES.txt. Preserve the
 applicable licenses and notices when redistributing material. No rights
 in third-party trademarks are claimed.

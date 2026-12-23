@@ -1,16 +1,17 @@
-import { useSyncExternalStore } from 'react'
+import { useLayoutEffect, useSyncExternalStore } from 'react'
 import { useSettings, type ThemePreference } from '../services/settings.js'
 
 export type Theme = 'light' | 'dark'
 
-const query = window.matchMedia('(prefers-color-scheme: dark)')
+const preferenceQuery = '(prefers-color-scheme: dark)'
+const query = window.matchMedia(preferenceQuery)
 
 const subscribeOsTheme = (listener: () => void) => {
   query.addEventListener('change', listener)
   return () => query.removeEventListener('change', listener)
 }
 
-const getOsTheme = (): Theme => (query.matches ? 'dark' : 'light')
+const getOsTheme = (): Theme => (window.matchMedia(preferenceQuery).matches ? 'dark' : 'light')
 
 const resolveTheme = (preference: ThemePreference, osTheme: Theme): Theme =>
   preference === 'system' ? osTheme : preference
@@ -50,22 +51,18 @@ const applyTheme = (theme: Theme) => {
   }, 0)
 }
 
-let appliedTheme: Theme | null = null
-
-const syncTheme = () => {
-  const theme = resolveTheme(useSettings.getState().themePreference, getOsTheme())
-  if (theme !== appliedTheme) {
-    appliedTheme = theme
-    applyTheme(theme)
-  }
+// Use the same external-store snapshot as the rendered answer. This also
+// covers changes that coincide with layout updates during a viewport resize.
+export const useDocumentTheme = () => {
+  const theme = useTheme()
+  useLayoutEffect(() => {
+    if (!document.body.classList.contains(theme)) applyTheme(theme)
+  }, [theme])
 }
 
-/** 首屏渲染前同步应用一次，之后随主题设置与系统深浅色变化更新 */
 export const setupTheme = () => {
-  syncTheme()
+  applyTheme(resolveTheme(useSettings.getState().themePreference, getOsTheme()))
   if (document.readyState !== 'complete') {
     window.addEventListener('load', syncPageBackground, { once: true })
   }
-  query.addEventListener('change', syncTheme)
-  useSettings.subscribe(syncTheme)
 }
