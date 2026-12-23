@@ -22,6 +22,8 @@ Inspired by [OpenAI’s engineering article on Intelligent UI](https://openai.co
 >
 > **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[Live demo ↗](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>Explore interactive examples without a key, or connect your own model for live generation.<br>免密钥体验交互示例，也可连接自己的模型实时生成。
 
+## Get Started in Seconds · 快速上手
+
 | Get started | 快速上手 |
 | :--- | :--- |
 | 🧩 [Extension](#browser-extension) | [下载扩展](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-extension-0.2.2.zip) · [安装教程](README.zh-CN.md#浏览器扩展) |
