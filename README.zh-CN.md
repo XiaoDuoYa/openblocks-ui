@@ -1,10 +1,8 @@
-# <img src="docs/media/openblocks.png" width="36" align="absmiddle" alt=""> OpenBlocks UI
+# <img src="docs/media/openblocks.png" width="28" align="absmiddle" alt=""> OpenBlocks UI <kbd>[EN](README.md "English")</kbd>
 
 > **Intelligent UI for everyone.**<br>**让每个人都能体验 AI 交互式回答。**
 
-让你常用的 AI 也能生成可操作的图表、计算器和模拟实验，直接在聊天中探索答案，而不只是阅读文字。
-
-项目参考 [OpenAI 的 Intelligent UI 工程文章](https://openai.com/index/how-we-built-intelligent-ui/)，由 OpenBlocks UI 独立实现，与 OpenAI 无隶属关系。
+让你常用的 AI 也能生成可操作的图表、计算器和模拟实验。
 
 <p>
   <a href="https://github.com/XiaoDuoYa/openblocks-ui/releases/latest"><img src="docs/media/button-extension.svg" alt="获取浏览器扩展" height="44"></a>
@@ -12,29 +10,12 @@
   <a href="#开发者接入"><img src="docs/media/button-sdk.svg" alt="开发者 SDK" height="44"></a>
 </p>
 
----
-
 > [!TIP]
 > **🤖 不想看文档？直接问你的 AI。**
 >
 > ```text
 > 阅读 https://github.com/XiaoDuoYa/openblocks-ui/blob/main/GETTING_STARTED.md，教我使用 OpenBlocks UI。
 > ```
-
-> [!IMPORTANT]
-> **[🧩 安装浏览器扩展](#浏览器扩展)**<br>在兼容的聊天网站上，无需编程、无需部署、无需额外 API Key。
->
-> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[English demo](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>免密钥体验交互示例，也可连接自己的模型实时生成。
-
-## 快速上手
-
-| 你想做什么 | 从这里开始 |
-| :--- | :--- |
-| 🧩 在聊天网站里用 | [下载扩展](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-extension-0.2.2.zip) · [安装教程](#浏览器扩展) |
-| 🛠 接入自己的应用 | [SDK](#开发者接入) · [复制 Agent 指令](#交给编程-agent) |
-| 🗂 在电脑上体验 | [离线 Demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-demo-0.2.2.zip) · [模型设置](#连接模型) |
-
-## 动手试试
 
 <table>
 <tr><th width="65%">预算试算</th><th width="35%">复习排程</th></tr>
@@ -239,6 +220,10 @@ npm run dev
 ```
 
 [本地客户端](http://127.0.0.1:8090) · [测试与打包](CONTRIBUTING.md) · [架构](docs/architecture.md)
+
+## 致谢
+
+项目参考 [OpenAI 的 Intelligent UI 工程文章](https://openai.com/index/how-we-built-intelligent-ui/)，由 OpenBlocks UI 独立实现，与 OpenAI 无隶属关系。
 
 ## 许可
 

@@ -1,12 +1,8 @@
-# <img src="docs/media/openblocks.png" width="36" align="absmiddle" alt=""> OpenBlocks UI
+# <img src="docs/media/openblocks.png" width="28" align="absmiddle" alt=""> OpenBlocks UI <kbd>[中文](README.zh-CN.md "简体中文")</kbd>
 
 > **Intelligent UI for everyone.**<br>**让每个人都能体验 AI 交互式回答。**
 
-Bring generative UI to the AI you already use. Turn answers into interactive charts, calculators and simulations, right inside your chat.
-
-让你常用的 AI 也能生成可操作的图表、计算器和模拟实验。
-
-Inspired by [OpenAI’s engineering article on Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/). OpenBlocks UI is an independent project with no OpenAI affiliation.
+Bring generative UI to the AI you already use.<br>让你常用的 AI 也能生成可操作的图表、计算器和模拟实验。
 
 <p>
   <a href="https://github.com/XiaoDuoYa/openblocks-ui/releases/latest"><img src="docs/media/button-extension.svg" alt="Get browser extension" height="44"></a>
@@ -14,29 +10,12 @@ Inspired by [OpenAI’s engineering article on Intelligent UI](https://openai.co
   <a href="#developer-sdk"><img src="docs/media/button-sdk.svg" alt="Developer SDK" height="44"></a>
 </p>
 
----
-
 > [!TIP]
 > **🤖 Don't want to read the docs? Ask your AI. · 不想看文档？直接问 AI。**
 >
 > ```text
 > Read https://github.com/XiaoDuoYa/openblocks-ui/blob/main/GETTING_STARTED.md and help me get started with OpenBlocks UI.
 > ```
-
-> [!IMPORTANT]
-> **[🧩 Get the browser extension](#browser-extension) · [下载扩展](README.zh-CN.md#浏览器扩展)**<br>No coding, no self-hosting, no extra API key on compatible chat websites.<br>在兼容的聊天网站上，无需编程、无需部署、无需额外 API Key。
->
-> **[▶ 中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh)　·　[Live demo ↗](https://openblocks.heyxiaoduo.xyz/?lang=en)**<br>Explore interactive examples without a key, or connect your own model for live generation.<br>免密钥体验交互示例，也可连接自己的模型实时生成。
-
-## Get Started in Seconds · 快速上手
-
-| Get started | 快速上手 |
-| :--- | :--- |
-| 🧩 [Extension](#browser-extension) | [下载扩展](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-extension-0.2.2.zip) · [安装教程](README.zh-CN.md#浏览器扩展) |
-| 🛠 [SDK](#developer-sdk) | [接入应用](README.zh-CN.md#开发者接入) · [Agent 指令](README.zh-CN.md#交给编程-agent) |
-| 📖 [Offline demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-demo-0.2.2.zip) | [中文文档](README.zh-CN.md) · [模型设置](README.zh-CN.md#连接模型) |
-
-## Try it · 动手试试
 
 <table>
 <tr>
@@ -240,6 +219,10 @@ npm run dev
 ```
 
 [Local client](http://127.0.0.1:8090) · [Checks and packaging](CONTRIBUTING.md) · [Architecture](docs/architecture.md)
+
+## Acknowledgments
+
+Inspired by [OpenAI’s engineering article on Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/). OpenBlocks UI is an independent project with no OpenAI affiliation.
 
 ## License
 
