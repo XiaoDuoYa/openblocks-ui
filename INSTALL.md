@@ -7,8 +7,8 @@ OpenBlocks UI needs two connections. Let the model see a small format guide and 
 Use Node 22.12 or newer to build or run the CLI. In the application package, use the package manager the app already uses. The following example uses npm and GitHub CLI. A private repository needs read access.
 
 ```sh
-gh release download v0.2.2 --repo XiaoDuoYa/openblocks-ui --pattern 'openblocks-ui-0.2.2.tgz'
-npm install ./openblocks-ui-0.2.2.tgz
+gh release download v0.2.3 --repo XiaoDuoYa/openblocks-ui --pattern 'openblocks-ui-0.2.3.tgz'
+npm install ./openblocks-ui-0.2.3.tgz
 npx --no-install openblocks-ui doctor --json
 npx --no-install openblocks-ui test --json
 ```

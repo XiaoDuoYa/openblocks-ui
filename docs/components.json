@@ -1,8 +1,8 @@
 {
   "layout": {
-    "Stack": "vertical, gap in px",
-    "Row": "wraps, justify=\"between\"",
-    "Grid": "cols or min width",
+    "Stack": "vertical sections, optional panel, gap in px",
+    "Row": "horizontal, wraps by default, gap in px, justify=\"between\" or wrap={false}",
+    "Grid": "min={118} fits as many columns as possible with a 118px minimum. Use cols={2} instead to cap the count. Both adapt to available width.",
     "Box": "panel, gap",
     "Spacer": "size",
     "Divider": "horizontal rule",
@@ -16,7 +16,7 @@
     "Caption": "secondary",
     "Badge": "tone good|warn|bad",
     "Metric": "label value unit large",
-    "Icon": "name CalendarCheck|Clock|Heart|Check|RotateCcw|Play|Pause|Copy|Plus|Minus|Sun|Moon|Star|Target|TrendingUp",
+    "Icon": "name CalendarCheck|Clock|Heart|Check|RotateCcw|Play|Pause|Copy|Plus|Minus|Sun|Moon|Star|Target|TrendingUp|ListChecks|Sparkles|FileText",
     "Image": "src embedded bitmap data URL and alt",
     "Avatar": "name"
   },

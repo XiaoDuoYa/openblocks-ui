@@ -161,6 +161,18 @@ function showSource(el: HTMLElement, show: boolean, release = false) {
   }
 }
 
+// A DOM snapshot has no fence-close event. While the host explicitly reports
+// generation, a long pause is still a draft. A page-wide stop button belongs
+// only to the newest answer, never to earlier responses in history.
+function generating(owner: Element, latest: Element | undefined) {
+  if (owner.closest('[data-is-streaming="true"],[aria-busy="true"]')) return true
+  if (!latest || !owner.contains(latest)) return false
+  const stop = document.querySelector(
+    'button[data-test-id="stop-button"],button[data-testid="stop-button"],button.send-button.stop,button[aria-label="Stop response" i],button[aria-label="停止回答"],button[aria-label="停止生成"]',
+  )
+  return !!stop?.getClientRects().length
+}
+
 function answer(owner: Element) {
   const slots = new Map<string, { mount: HTMLElement; box: HTMLElement; raw: HTMLElement }>()
   const renderer = createRenderer({
@@ -169,6 +181,7 @@ function answer(owner: Element) {
     locale: zh ? 'zh-CN' : 'en',
   })
   let signature = '',
+    streaming = false,
     settle = 0
   function remove(id: string) {
     const slot = slots.get(id)
@@ -177,7 +190,7 @@ function answer(owner: Element) {
     slot.box.remove()
     slots.delete(id)
   }
-  function update(items: ReturnType<typeof sources>) {
+  function update(items: ReturnType<typeof sources>, busy: boolean) {
     let moved = false
     for (const [index, { wrapper }] of items.entries()) {
       const id = 'b' + index
@@ -225,15 +238,23 @@ function answer(owner: Element) {
     }))
     const next = JSON.stringify(blocks)
     renderer.appearance({ theme: theme(owner) })
-    if (!moved && next === signature) return
+    const changed = moved || next !== signature
+    if (!changed && streaming === busy) return
+    const finished = streaming && !busy
+    streaming = busy
     signature = next
     const host = (id: string) => slots.get(id)?.mount
-    renderer.update(
-      blocks.map((b) => ({ ...b, pending: true })),
-      host,
-    )
     clearTimeout(settle)
-    settle = window.setTimeout(() => renderer.update(blocks, host), 650)
+    if (changed)
+      renderer.update(
+        blocks.map((b) => ({ ...b, pending: true })),
+        host,
+      )
+    if (!busy) {
+      // Allow the site's final highlighter pass. On sites without a stream
+      // signal, keep showing closed subtrees through short gaps in delivery.
+      settle = window.setTimeout(() => renderer.update(blocks, host), finished ? 150 : 2500)
+    }
   }
   return {
     update,
@@ -333,7 +354,8 @@ function start(host: Site) {
     refresh?.()
     position()
     const live = new Map<Element, ReturnType<typeof sources>>()
-    for (const root of document.querySelectorAll(site.assistant)) {
+    const roots = document.querySelectorAll(site.assistant)
+    for (const root of roots) {
       if (
         root.closest(
           '[data-message-author-role=user],[data-role=user],.ds-message--user,.ds-message--user-message',
@@ -350,7 +372,7 @@ function start(host: Site) {
     }
     for (const [owner, items] of live) {
       if (!groups.has(owner)) groups.set(owner, answer(owner))
-      groups.get(owner)!.update(items)
+      groups.get(owner)!.update(items, generating(owner, roots[roots.length - 1]))
     }
     for (const [root, group] of groups)
       if (!live.has(root)) {
@@ -401,7 +423,14 @@ function start(host: Site) {
         subtree: true,
         characterData: true,
         attributes: true,
-        attributeFilter: ['class', 'data-theme'],
+        attributeFilter: [
+          'class',
+          'data-theme',
+          'data-is-streaming',
+          'aria-busy',
+          'aria-label',
+          'hidden',
+        ],
       })
       schedule()
     } else {

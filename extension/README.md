@@ -23,7 +23,7 @@ The composer instructions apply to the current question. They do not contain a s
 
 Replace the files in the directory you loaded, then choose **Reload** on the OpenBlocks UI card in the browser's extension manager. Reload open chat tabs to reconnect them to the new script. Previously generated `<SVG>` blocks work from 0.2.1 onward without asking the model to regenerate them.
 
-During streaming, the extension keeps a working view live across brief pauses and syntax highlighting changes. If the completed block has a broken continuation, an inline notice distinguishes the still-usable partial view from a complete answer. **Source** always shows the site's original code.
+During streaming, the extension displays complete parts as they arrive. It checks the reply's busy state and the latest reply's stop control before treating a pause as completion. If the site exposes neither signal, it estimates completion after 2.5 seconds of inactivity. A longer pause can still trigger an early notice on these sites. More text resumes rendering. A broken continuation keeps the last working controls with an inline notice. **Source** always shows the site's original code.
 
 ## Troubleshooting and removal
 

@@ -29,6 +29,8 @@ Each block is the body of one synchronous function. A bare JSX expression starti
 - `locale` and `reducedMotion` describe the host at initialization. Prefer `Scene` for diagrams, `Dots` for repeated points, `Motion` for SVG timelines and `PointCloud` for large animated data. The trusted renderer animates samples locally. See [examples](../examples).
 - Keep changing conclusions in the same state-driven region. Label assumptions, check units and handle zero and empty inputs. Local choices have no external effects.
 
+Prefer hooks and a top-level `return` in the fence. If you define a component, return an instance from the outer body. For compatibility, a block containing only one capitalized, zero-argument function declaration with a direct JSX return also renders that component. Comments and a trailing semicolon are allowed. With helper functions, parameters or other statements, keep the explicit outer return. The original source stays unchanged.
+
 ## Streaming and limits
 
 The host supplies ordered snapshots or text deltas. A completed JSX subtree under the outer return may render before its closing fence. The worker parses a conservative complete prefix. It only closes outer JSX and parentheses when a full item can be identified. It never invents missing handler bodies. A draft renders with a separate set of event handlers, subscriptions and hook slots. Its initial shared values become visible only on acceptance. Update state from event handlers, not during render.

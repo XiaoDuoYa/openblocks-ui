@@ -104,6 +104,25 @@ test('prompt profiles are idempotent and never supply a runnable dummy reply', (
   }
   assert.deepEqual(JSON.parse(readFileSync('docs/components.json', 'utf8')), catalog)
 })
+test('the SDK and both composer languages describe adaptive groups without a sample program', () => {
+  const full = [
+    getComposerPrompt('en-US'),
+    getComposerPrompt('zh-CN'),
+    getSystemPrompt(),
+    getSystemPrompt('extended'),
+  ]
+  for (const prompt of [getSystemPrompt('minimal'), ...full]) {
+    assert.match(prompt, /Stack/)
+    assert.match(prompt, /Row/)
+    assert.match(prompt, /Grid min=\{\d+\}/)
+    assert.doesNotMatch(prompt, /\breturn\s*\(?\s*<|<\/(Row|Grid|Stack)>/)
+  }
+  for (const prompt of full) {
+    assert.match(prompt, /Grid cols=\{2\}/)
+    assert.match(prompt, /Row justify="between"/)
+    assert.match(prompt, /Metric large/)
+  }
+})
 test('completed controls render before unfinished handlers and retain state on completion', async (t) => {
   const vm = await guest(t)
   const head =
@@ -115,6 +134,55 @@ test('completed controls render before unfinished handlers and retain state on c
   const tail = render(vm, head + '<Text>End {n}</Text></Stack>)')
   assert.equal(texts(tail.views[0].tree), 'Click 2End 2')
   assert.equal(render(vm, head + '<Text>End {n}</Text></Stack>)').views.length, 0)
+})
+test('a single named component streams past JSX comments and keeps hooks at EOF', async (t) => {
+  const vm = await guest(t)
+  const head = `// @openblocks
+    function Lab() {
+      const [n, set] = useState(1)
+      return (<Stack>
+        {/* first section */}
+        <Button onClick={()=>set(v=>v+1)}>Step {n}</Button>`
+  const tail = `{/* graph */}<svg viewBox="0 0 100 60">{/* marks */}<circle r={n}/></svg>`
+  const draft = (code) => render(vm, { code, pending: true }).views[0]
+  assert.equal(draft(head.slice(0, head.indexOf('return'))), undefined)
+  const first = draft(head)
+  assert.equal(texts(first.tree), 'Step 1')
+  const click = visit(first.tree).find((n) => n.tag === 'button').events.onClick
+  assert.equal(texts(input(vm, click).views[0].tree), 'Step 2')
+  const graph = draft(head + tail + '<Button onClick={()=>')
+  assert.equal(visit(graph.tree).find((n) => n.tag === 'circle').attrs.r, 2)
+  const complete = head + tail + '</Stack>)\n}; // end'
+  const final = render(vm, complete).views[0]
+  assert.equal(texts(final.tree), 'Step 2')
+  assert.equal(texts(input(vm, click).views[0].tree), 'Step 3')
+  const explicit = render(vm, complete + '\nreturn <Lab />').views[0]
+  assert.equal(texts(explicit.tree), 'Step 3')
+  assert.equal(texts(input(vm, click).views[0].tree), 'Step 4')
+})
+test('JSX comment handling does not repair invalid input or call arbitrary helpers', async (t) => {
+  const vm = await guest(t)
+  const commented = 'return <Stack>{/* note */}<b>First</b>{ /* A */ /* B */ }<b>Next</b>'
+  const first = render(vm, { code: commented, pending: true }).views[0]
+  assert.equal(texts(first.tree), 'FirstNext')
+  for (const body of [
+    'function helper(){return <b>lowercase</b>}',
+    'function NeedsProps(p){return <b>props</b>}',
+    'function One(){return <b>one</b>} function Two(){return <b>two</b>}',
+    'function Unused(){return <b>unused</b>} const other=1',
+    'function Broken(){return <div>{1 + /* gap */}</div>}',
+    'function Cut(){return <b>early</b>',
+    'function Cut(){return <div>{/* unclosed',
+    'function Unsafe(){return <iframe/>}',
+  ]) {
+    const rejected = render(vm, body).views[0]
+    assert.ok(rejected.error, body)
+    assert.equal(rejected.tree, undefined)
+  }
+  assert.equal(
+    texts(render(vm, 'function Child(){return <b>ignored</b>} return <b>root</b>').views[0].tree),
+    'root',
+  )
 })
 test('shared state updates only subscribed regions and stays inside one message', async (t) => {
   const vm = await guest(t),

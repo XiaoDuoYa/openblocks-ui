@@ -13,7 +13,8 @@
   src: local(PingFangSC-Semibold);
   font-weight: 600 800;
 }
-:root {
+:root,
+[data-ob-surface='light'] {
   color-scheme: light;
   --bg: #fff;
   --panel: #f7f7f8;
@@ -29,7 +30,8 @@
   --warn: #99500c;
   --bad: #b02625;
 }
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+[data-ob-surface='dark'] {
   color-scheme: dark;
   --bg: #121213;
   --panel: #1e1e20;
@@ -44,6 +46,9 @@
   --good: #34cd88;
   --warn: #ffc279;
   --bad: #ff8686;
+}
+:where([data-ob-surface]) {
+  color: var(--ink);
 }
 * {
   box-sizing: border-box;

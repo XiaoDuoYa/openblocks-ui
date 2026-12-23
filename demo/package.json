@@ -1,6 +1,6 @@
 {
   "name": "openblocks-chat-demo",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Reference integration based on deepseek-ai/chat-demo",
   "license": "SEE LICENSE IN LICENSING.md",
   "private": true,

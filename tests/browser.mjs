@@ -140,6 +140,77 @@ async function sdk(browser, site) {
     '✓ DOM SDK · strict worker CSP, streamed focus, custom component, theme, message reset, fallback, disposal',
   )
 }
+async function responsiveGroups(browser, site) {
+  // The chat column can change size while the top-level viewport stays fixed.
+  const page = await browser.newPage({ viewport: { width: 960, height: 760 } })
+  page.setDefaultTimeout(6500)
+  await page.goto(site.url + '/host')
+  const source =
+    start +
+    `const [n,set]=useState(1)
+    return <Stack panel>
+      <Row gap={8}>{["Sleep","Movie","Home","Study","Away"].map((label,i)=>
+        <Button key={label} onClick={()=>set(i+1)}>{label}</Button>)}</Row>`
+  await page.evaluate((src) => {
+    const host = document.querySelector('#host')
+    host.style.width = '320px'
+    window.ui = OpenBlocksUI.mount(host, { workerURL: '/worker.js' })
+    ui.update(src, { streaming: true })
+  }, source)
+  const frame = page.frameLocator('#host iframe')
+  const third = frame.getByRole('button', { name: 'Home' })
+  await third.click()
+  await page.evaluate((tail) => {
+    ui.append(tail)
+    ui.finish()
+  }, `<Grid min={118}>{[1,2,3,4,5].map(i=><Metric key={i} label={"Item "+i} value={i*n}/>)}</Grid></Stack>` + end)
+  await frame.getByText('15', { exact: true }).waitFor()
+  const rowCount = (selector) =>
+    frame
+      .locator(selector)
+      .evaluateAll((nodes) => new Set(nodes.map((node) => node.getBoundingClientRect().top)).size)
+  for (const [width, rows] of [
+    [320, 3],
+    [720, 1],
+    [480, 2],
+    [320, 3],
+  ]) {
+    await page.locator('#host').evaluate((el, w) => {
+      el.style.width = w + 'px'
+    }, width)
+    await page.waitForFunction(
+      (w) => document.querySelector('iframe').contentWindow.innerWidth === w,
+      width,
+    )
+    assert.equal(await rowCount('.ui-metric'), rows)
+    assert.equal((await rowCount('.ui-btn')) === 1, width !== 320)
+    assert.ok(await third.evaluate((el) => el.ownerDocument.activeElement === el))
+    assert.ok(await frame.locator('#ob-root').evaluate((el) => el.scrollWidth <= el.clientWidth))
+  }
+  await frame.getByRole('button', { name: 'Study' }).press('Enter')
+  await frame.getByText('20', { exact: true }).waitFor()
+  await page.evaluate(
+    (code) => {
+      ui.appearance({ theme: 'light' })
+      ui.update(code, { messageId: 'contrast', streaming: false })
+    },
+    start +
+      `return <Stack style={{background:"#0d111a"}}>
+    <Heading>Challenge</Heading><Caption>Pick a prediction</Caption>
+    <Box style={{backgroundColor:"#fff"}}><Text>Paper</Text></Box>
+    <span style={{color:"#bbddff"}}>Custom</span>
+  </Stack>` +
+      end,
+  )
+  const color = (text) =>
+    frame.getByText(text, { exact: true }).evaluate((el) => getComputedStyle(el).color)
+  assert.equal(await color('Challenge'), 'rgb(246, 246, 247)')
+  assert.equal(await color('Pick a prediction'), 'rgb(181, 181, 185)')
+  assert.equal(await color('Paper'), 'rgb(25, 26, 29)')
+  assert.equal(await color('Custom'), 'rgb(187, 221, 255)')
+  await page.close()
+  console.log('✓ Responsive groups · streaming, wrapping, grid columns and focus at fixed viewport')
+}
 async function gallery(browser) {
   const page = await browser.newPage({
     locale: 'zh-CN',
@@ -418,6 +489,7 @@ const site = await server()
 try {
   console.log('Chromium', browser.version())
   await sdk(browser, site)
+  await responsiveGroups(browser, site)
   await gallery(browser)
   await integration(browser, site)
   await providerTest(browser, site)

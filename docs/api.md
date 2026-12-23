@@ -17,7 +17,9 @@ All public entries are ESM. The browser bundle is available separately. Use the 
 
 `getSystemPrompt('minimal' | 'standard' | 'extended')` defaults to standard. `withOpenBlocks(original, mode)` recognizes the marker `[OpenBlocks v1]` to avoid duplication. Use a short product-specific addition to describe your custom components. The [full catalog](components.json) and the [profiles](../prompts/) are generated at build time.
 
-`getComposerPrompt(locale)` returns a short visible suffix in English or Chinese for clients without a system message. Only append it to an existing user question. It contains formatting directions and no runnable sample. The browser extension uses this helper. Keep complete demonstrations in documentation or developer examples so the model does not execute them by default.
+`getComposerPrompt(locale)` returns a visible suffix in English or Chinese for clients without a system message. Only append it to an existing user question. The browser extension uses this helper. The instructions include layout choices and prop hints. Keep runnable samples in documentation or developer examples so the model does not mistake them for the request.
+
+All profiles distinguish vertical sections (`Stack`), wrapping actions (`Row`) and comparable values (`Grid`). The standard and extended profiles and both composer languages include guidance on hierarchy and list rows. For an adaptive grid, pass a numeric minimum column width such as `min={118}`. For a pair, use `cols={2}` instead. The browser fits columns to the answer container. Explicit vertical stacks keep their order and layout.
 
 `parseMessage(text, streaming = false)` emits Markdown parts with `text` and block parts with `id`, `code`, `pending` and optional `error`. `readable(text)` returns the prose, useful for a quote or speech engine. Store the complete source for future rendering. See [the protocol](protocol.md).
 

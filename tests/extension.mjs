@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { getComposerPrompt } from 'openblocks-ui/prompt'
 import { controls, chart } from './stream-sample.mjs'
 import { buildSync } from 'esbuild'
 import assert from 'node:assert/strict'
@@ -124,7 +125,7 @@ export async function extensionTest() {
     await first.getByRole('slider', { name: 'Cups' }).waitFor()
     await first.getByRole('slider').press('ArrowRight')
     await first.getByText('45', { exact: true }).waitFor()
-    // The 650 ms idle heuristic must not delete an incomplete but usable view.
+    // Without a stream signal an idle, incomplete view still keeps its controls.
     await streamArea.getByText(/last working controls/).waitFor()
     await first.getByRole('slider').press('ArrowRight')
     await first.getByText('60', { exact: true }).waitFor()
@@ -181,12 +182,19 @@ export async function extensionTest() {
     await button.filter({ hasText: 'Type a question first' }).waitFor()
     await textarea.fill('How many?')
     await button.click()
-    assert.match(await textarea.inputValue(), /^How many\?\n\n\[OpenBlocks v1\]/)
+    assert.equal(await textarea.inputValue(), 'How many?\n\n' + getComposerPrompt('en-US'))
     assert.match(await textarea.inputValue(), /lowercase <svg/)
     assert.doesNotMatch(await textarea.inputValue(), /Metric and SVG/)
     assert.equal(await page.locator('output').textContent(), '')
     await button.click()
     assert.equal(await textarea.inputValue(), 'How many?')
+    // A longer suffix must never truncate a draft near the site's character limit.
+    await textarea.evaluate((el) => {
+      el.maxLength = el.value.length + 20
+    })
+    await button.click()
+    assert.equal(await textarea.inputValue(), 'How many?')
+    await textarea.evaluate((el) => el.removeAttribute('maxlength'))
     await textarea.press('Enter')
     assert.equal(await page.locator('output').textContent(), 'How many?')
     await popup.getByText('Append on send', { exact: true }).click()
@@ -201,7 +209,10 @@ export async function extensionTest() {
     assert.equal((await page.locator('output').textContent()).split('[OpenBlocks v1]').length, 2)
     await textarea.fill('Estimate')
     await page.getByRole('button', { name: 'Send' }).click()
-    assert.match(await page.locator('output').textContent(), /^Estimate\n\n\[OpenBlocks v1\]/)
+    assert.equal(
+      await page.locator('output').textContent(),
+      'Estimate\n\n' + getComposerPrompt('en-US'),
+    )
     // React controls can capture a stale draft unless the native setter and
     // bubbling input event are dispatched before the site's key handler.
     const client = buildSync({
@@ -340,6 +351,44 @@ export async function extensionTest() {
     assert.ok(await page.getByText('Copy', { exact: true }).isVisible())
     await page.getByText('Preview', { exact: true }).click()
     await first.getByText('45', { exact: true }).waitFor()
+    // A long model prelude can pause before returning even a single element.
+    const geminiCode = nativeCard.locator('pre code')
+    const prelude = '// @openblocks\nfunction Explore(){const [x,set]=useState(2)\n'
+    const controlsOnly =
+      prelude + 'return (<Stack>{/* settings */}<Slider label="Radius" value={x} onChange={set}/>'
+    await page.evaluate(() => {
+      const stop = document.createElement('button')
+      stop.dataset.testId = 'stop-button'
+      stop.textContent = 'Stop'
+      document.body.append(stop)
+    })
+    await geminiCode.evaluate((el, s) => (el.textContent = s), prelude)
+    await page.waitForTimeout(2800)
+    const failed = page.getByText(/could not run|last working controls/)
+    assert.equal(await failed.count(), 0)
+    await geminiCode.evaluate((el, s) => (el.textContent = s), controlsOnly)
+    const radius = first.getByRole('slider', { name: 'Radius' })
+    await radius.press('ArrowRight')
+    await first.getByText('3', { exact: true }).waitFor()
+    await page.locator('model-response').evaluate((el) => el.setAttribute('aria-busy', 'true'))
+    await page.locator('[data-test-id="stop-button"]').evaluate((el) => el.remove())
+    await geminiCode.evaluate(
+      (el, s) => (el.textContent = s),
+      controlsOnly + '{/* figure */}<svg><circle r={x}/></svg></Stack>)}',
+    )
+    await first.locator('circle[r="3"]').waitFor()
+    await page.locator('model-response').evaluate((el) => el.removeAttribute('aria-busy'))
+    await page.waitForTimeout(350)
+    await radius.press('ArrowRight')
+    await first.locator('circle[r="4"]').waitFor()
+    assert.equal(await failed.count(), 0)
+    await geminiCode.evaluate((el) => {
+      el.closest('model-response').setAttribute('aria-busy', 'true')
+      el.textContent = '// @openblocks\nreturn <Missing/>'
+    })
+    await page.waitForTimeout(200)
+    await page.locator('model-response').evaluate((el) => el.removeAttribute('aria-busy'))
+    await page.getByText(/could not run/).waitFor()
     await button.click()
     assert.doesNotMatch(await draft.innerText(), /OpenBlocks/)
     await button.filter({ hasText: 'Type a question first' }).waitFor()
@@ -347,6 +396,7 @@ export async function extensionTest() {
     await button.click()
     await button.filter({ hasText: '✓' }).waitFor()
     assert.match(await draft.innerText(), /^Budget for our team[^]*OpenBlocks v1/)
+    assert.match(await draft.innerText(), /Grid min=\{\d+\}/)
     assert.doesNotMatch(await draft.innerText(), /Count|Double|<Slider|<Stack>/)
     assert.equal(await page.locator('.ql-clipboard').innerText(), '')
     await draft.evaluate((el) => el.replaceChildren(document.createElement('br')))

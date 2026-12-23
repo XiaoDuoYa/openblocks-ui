@@ -109,6 +109,16 @@ const voids = new Set(['input', 'img', 'br', 'hr', 'textarea'])
 const dash =
   /^(?:stroke[A-Z]|fill[A-Z]|clip[A-Z]|font[A-Z]|textAnchor|dominantBaseline|stop[A-Z]|vectorEffect|paintOrder)/
 
+// Scope the existing text and control colors to distinctly light or dark
+// sections. Midtones, transparent colors, gradients and theme vars inherit.
+function surfaceScheme(style: Record<string, unknown>) {
+  const bg = style.backgroundColor ?? style.background
+  if (typeof bg !== 'string' || !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(bg)) return
+  const rgb = parseInt(bg.length === 4 ? bg.slice(1).replace(/./g, '$&$&') : bg.slice(1), 16)
+  const brightness = 0.21 * (rgb >> 16) + 0.72 * ((rgb >> 8) & 255) + 0.07 * (rgb & 255)
+  return brightness < 80 ? 'dark' : brightness > 205 ? 'light' : undefined
+}
+
 function element(tree: Tree, dispatch: (e: Interaction) => void): ComponentChildren {
   if (!tree || typeof tree === 'string') return tree
   if (Array.isArray(tree)) return tree.map((n) => element(n, dispatch))
@@ -140,6 +150,10 @@ function element(tree: Tree, dispatch: (e: Interaction) => void): ComponentChild
             : k
         : k
     props[name] = v
+  }
+  if (attrs.style && /^(div|section|article|aside|header|footer|main)$/.test(tag)) {
+    const scheme = surfaceScheme(attrs.style as Record<string, unknown>)
+    if (scheme) props['data-ob-surface'] = scheme
   }
   for (const [type, handler] of Object.entries(events)) {
     // Range and text edits should be reported on input, before blur.

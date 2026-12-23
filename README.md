@@ -68,7 +68,7 @@ Bring generative UI to the AI you already use.<br>让你常用的 AI 也能生�
 <tr>
 <td width="60%" valign="top">
 
-**① Install**<br>[Download the ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-extension-0.2.2.zip) and extract it. In Chrome or Edge, open **Extensions → Developer mode → Load unpacked**.
+**① Install**<br>[Download the ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.3/openblocks-ui-extension-0.2.3.zip) and extract it. In Chrome or Edge, open **Extensions → Developer mode → Load unpacked**.
 
 **② Enable the current site**<br>Open your chat page, click **OpenBlocks UI** in the browser toolbar and grant access to that site.
 
@@ -94,7 +94,7 @@ DeepSeek is the primary adapter. ChatGPT, Claude and Gemini support experimental
 ```text
 Integrate OpenBlocks UI into this chatbot.
 Read INSTALL.md at https://github.com/XiaoDuoYa/openblocks-ui.
-Use the v0.2.2 release. Keep the existing provider, stream,
+Use the v0.2.3 release. Keep the existing provider, stream,
 authentication and Markdown renderer. Add a feature switch.
 Verify early interaction, two linked blocks, stop and retry.
 Use local fixtures and show the working changes.
@@ -105,8 +105,8 @@ Use local fixtures and show the working changes.
 ### 1. Install the SDK
 
 ```sh
-gh release download v0.2.2 -R XiaoDuoYa/openblocks-ui -p 'openblocks-ui-0.2.2.tgz'
-npm install ./openblocks-ui-0.2.2.tgz
+gh release download v0.2.3 -R XiaoDuoYa/openblocks-ui -p 'openblocks-ui-0.2.3.tgz'
+npm install ./openblocks-ui-0.2.3.tgz
 ```
 
 ### 2. Add the prompt once
@@ -205,7 +205,7 @@ Use one stable ID per answer attempt. Render only the assistant’s visible answ
 
 <a href="https://openblocks.heyxiaoduo.xyz/?lang=en#skyline"><img src="docs/media/preview.gif" width="534" alt="A whale made of stars swims past a cat by a window"></a>
 
-[Watch the demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui.mp4) · [Download the offline client](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.2/openblocks-ui-demo-0.2.2.zip)
+[Watch the demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.3/openblocks-ui.mp4) · [Download the offline client](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.3/openblocks-ui-demo-0.2.3.zip)
 
 ## From source
 
