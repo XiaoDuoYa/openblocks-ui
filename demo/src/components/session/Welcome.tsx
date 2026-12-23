@@ -137,6 +137,17 @@ export const Welcome = () => {
   )
   const scroll = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    const chooseFromLink = () => {
+      const next = examples.findIndex((item) => location.hash === '#' + item.id)
+      if (next >= 0) {
+        select(next)
+        showGallery(true)
+      }
+    }
+    addEventListener('hashchange', chooseFromLink)
+    return () => removeEventListener('hashchange', chooseFromLink)
+  }, [])
+  useEffect(() => {
     scroll.current?.scrollTo(0, 0)
   }, [index, gallery])
   const toggle = () => showGallery(!gallery)
@@ -191,7 +202,7 @@ export const Welcome = () => {
             <footer>
               <span>{zh ? '本地示例 · 不消耗 API 额度' : 'Local example · No API calls'}</span>
               <button type="button" onClick={toggle}>
-                {zh ? '用 DeepSeek 对话' : 'Chat with DeepSeek'}　→
+                {zh ? '用自己的模型对话' : 'Chat with your model'}　→
               </button>
             </footer>
           </div>
@@ -205,8 +216,8 @@ export const Welcome = () => {
           <ChatInput sessionId={null} />
           <p>
             {zh
-              ? '发送消息会使用你的 DeepSeek API 额度，密钥在刷新时清除。'
-              : 'Messages use your DeepSeek API credits. Reloading clears the key.'}
+              ? '消息直接发送到所选服务商，可能产生费用。刷新页面会清除密钥。'
+              : 'Messages go directly to your provider. Usage may incur charges. Reloading clears your key.'}
           </p>
           <button type="button" className="ob-back" onClick={toggle}>
             {zh ? '体验离线示例' : 'Explore offline examples'}

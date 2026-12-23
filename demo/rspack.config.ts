@@ -54,7 +54,7 @@ export const createConfig = ({
     parser: { 'css/module': { namedExports: false } },
     generator: { 'css/module': { localIdentName: '[local]-[hash:6]' } },
     rules: [
-      { test: /\.md$/, type: "asset/source" },
+      { test: /\.md$/, type: 'asset/source' },
       { test: /\.module\.css$/, type: 'css/module', use: [cssLoader] },
       { test: /\.css$/, exclude: /\.module\.css$/, type: 'css', use: [cssLoader] },
       {
@@ -84,10 +84,20 @@ export const createConfig = ({
     new rspack.DefinePlugin({ __API_ORIGIN__: JSON.stringify(apiOrigin) }),
     new rspack.CopyRspackPlugin({
       patterns: [
+        { from: path.resolve(root, 'public'), to: '.' },
+        {
+          from: path.resolve(root, '../extension/dist/icon128.png'),
+          to: 'icon.png',
+          toType: 'file',
+        },
         { from: path.resolve(root, '../LICENSE'), to: 'LICENSE', toType: 'file' },
         { from: path.resolve(root, '../NOTICE'), to: 'NOTICE', toType: 'file' },
         { from: path.resolve(root, 'LICENSE'), to: 'LICENSE.DeepSeek', toType: 'file' },
-        { from: path.resolve(root, '../artifacts/internal/demo-notices.txt'), to: 'THIRD_PARTY_NOTICES.txt', toType: 'file' }
+        {
+          from: path.resolve(root, '../artifacts/internal/demo-notices.txt'),
+          to: 'THIRD_PARTY_NOTICES.txt',
+          toType: 'file',
+        },
       ],
     }),
   ],

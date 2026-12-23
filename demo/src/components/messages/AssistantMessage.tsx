@@ -48,9 +48,10 @@ export const AssistantMessage = memo(function AssistantMessage({
   onSelectVersion: SelectMessageVersion
 }) {
   const t = useTranslate()
-  const enabled = useBlocks(state=>state.enabled)
-  const theme=useTheme()
-  const locale=useSettings(state=>state.locale)
+  const enabled = useBlocks((state) => state.enabled)
+  const theme = useTheme()
+  const locale = useSettings((state) => state.locale)
+  const nativeKey = useSettings((state) => !!state.apiKey)
   const view = useReplyView(message, streaming)
   const panelEntry = useSearchPanel((state) => state.entry)
   const notice = streaming ? null : describeReply(message)
@@ -74,13 +75,23 @@ export const AssistantMessage = memo(function AssistantMessage({
         />
       )}
       {answer && enabled ? (
-        <OpenBlocks messageId={message.id} content={answer.markdown} streaming={streaming}
-          theme={theme} locale={locale} className="ob-answer"
-          renderMarkdown={(text, index)=><Markdown
-            className="ds-assistant-message-main-content"
-            content={text} loading={streaming}
-            cacheKey={message.id+'-'+index}
-            disableLink={false} sources={view.sources}/>}
+        <OpenBlocks
+          messageId={message.id}
+          content={answer.markdown}
+          streaming={streaming}
+          theme={theme}
+          locale={locale}
+          className="ob-answer"
+          renderMarkdown={(text, index) => (
+            <Markdown
+              className="ds-assistant-message-main-content"
+              content={text}
+              loading={streaming}
+              cacheKey={message.id + '-' + index}
+              disableLink={false}
+              sources={view.sources}
+            />
+          )}
         />
       ) : answer ? (
         <Markdown
@@ -118,7 +129,7 @@ export const AssistantMessage = memo(function AssistantMessage({
                 <button
                   type="button"
                   className={styles.noticeAction}
-                  onClick={() => openSettings('data')}
+                  onClick={() => openSettings('provider')}
                 >
                   {t('changeApiKey')}
                 </button>
@@ -159,7 +170,7 @@ export const AssistantMessage = memo(function AssistantMessage({
           <BranchSwitcher versions={versions} disabled={busy} onSelect={onSelectVersion} />
           <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>
             {copyText ? <CopyButton text={copyText} /> : null}
-            {responseText && !refused ? (
+            {nativeKey && !message.external && responseText && !refused ? (
               <ReadAloudButton messageId={message.id} text={responseText} />
             ) : null}
             <IconButton

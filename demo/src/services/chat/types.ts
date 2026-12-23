@@ -79,6 +79,7 @@ export type AssistantMessage = MessageBranch & {
   createdAt: number
   /** 未记录模型时为 null，续写使用当前默认模型。 */
   model: ChatModel | null
+  external?: boolean
   /** 请求时是否开启深度思考 */
   thinking?: boolean
   /** 请求时是否声明 deepseek_web_search；关闭时仍声明 deepseek_read_url */
@@ -109,6 +110,8 @@ export type Message = UserMessage | AssistantMessage
 
 export type Session = {
   id: string
+  /** Non-secret routing identity. Older histories belong to the native client. */
+  destination?: string
   title: string
   createdAt: number
   updatedAt: number

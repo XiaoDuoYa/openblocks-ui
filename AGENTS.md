@@ -1,13 +1,13 @@
 # OpenBlocks UI
 
-This repository has two delivery paths. The browser extension serves people who cannot change a chat client. The SDK serves application developers. The offline DeepSeek client is a reference integration. Do not import a private host, introduce a service dependency, or turn the examples into runtime templates.
+This repository has two delivery paths. The browser extension serves people who cannot change a chat client. The SDK serves application developers. The multi-provider chat demo is a reference integration. Do not import a private host, introduce a service dependency, or turn the examples into runtime templates.
 
 ## Start here
 
 - Integrating in another project? Read [INSTALL.md](INSTALL.md). The [agent prompt](prompts/agent.md) and [skills](skills) are for consumers.
 - Changing the engine? Read [the protocol](docs/protocol.md), [host API](docs/api.md) and [security model](SECURITY.md). The assistant-only boundary belongs to the host. Treat every generated view, attribute and state update as untrusted.
 - Changing site behavior? Read [extension/README.md](extension/README.md). Keep opt-in per origin. Use synthetic fixtures with the packaged scripts. Do not send live messages or collect chat content.
-- Changing the chat demo? Read [demo/README.md](demo/README.md). Keep offline examples local, preserve existing request lifecycle and use the same SDK exports as consumers.
+- Changing the chat demo? Read [demo/README.md](demo/README.md). Keep offline examples local, preserve the request lifecycle and use the same SDK exports as consumers. Never persist keys, redirect authenticated requests or pass a compatible provider key to DeepSeek features. Each conversation stays bound to its original endpoint.
 
 ## Workflows
 

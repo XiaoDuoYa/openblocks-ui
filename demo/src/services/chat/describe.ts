@@ -28,6 +28,16 @@ export const describeReply = (reply: AssistantMessage): Notice | null => {
     if (kind === 'upload') {
       return { text: message || translate('uploadFileStatusFailed') }
     }
+    if (localMessage?.key === 'providerMismatch') return { text: message, action: 'apiKey' }
+    if (reply.external) {
+      if (kind === 'network') return { text: translate('providerNetwork'), action: 'apiKey' }
+      if (kind === 'interrupted') return { text: translate('providerInterrupted') }
+      if (status === 401 || status === 403)
+        return { text: translate('replyInvalidApiKey'), action: 'apiKey' }
+      if (status === 429) return { text: translate('replyRateLimited') }
+      if (status) return { text: translate('providerStatus', { code: status }), action: 'apiKey' }
+      return { text: translate('providerInvalid'), action: 'apiKey' }
+    }
     if (kind === 'network') {
       return { text: translate('commonNetworkErrorToast') }
     }

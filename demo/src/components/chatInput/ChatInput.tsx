@@ -24,7 +24,8 @@ import {
 import { stopReadAloud } from '../../services/speech/readAloud.js'
 import { IconButton } from '../base/IconButton.js'
 import { Tooltip } from '../base/Tooltip.js'
-import { ensureApiKey } from '../settings/settingsDialogState.js'
+import { ensureApiKey, openSettings } from '../settings/settingsDialogState.js'
+import { compatible, providers } from '../../services/api/connection.js'
 import { DragMask, useFileDrop } from './DragMask.js'
 import { showToast } from '../base/toastState.js'
 import { ACCEPT, useUploads } from '../../services/attachments.js'
@@ -50,12 +51,20 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const streaming = useChatStore(
     (state) => sessionId !== null && Object.hasOwn(state.streaming, sessionId)
   )
-  const enabled = useBlocks(state=>state.enabled)
-  const zh = useSettings(state=>state.locale==='zh-CN')
+  const enabled = useBlocks((state) => state.enabled)
+  const zh = useSettings((state) => state.locale === 'zh-CN')
   const thinking = useSettings((state) => state.thinking)
   const importingHistory = useChatStore((state) => state.importingHistory)
   const isMobile = useIsMobile()
   const search = useSettings((state) => state.search)
+  const config = useSettings((state) => state.connection)
+  const native = !config || config.provider === 'deepseek'
+  const route = useChatStore((s) =>
+    sessionId ? s.sessionCache[sessionId]?.destination : undefined
+  )
+  const mismatch = !!(sessionId && config && !compatible(route, config))
+  const provider = config?.provider ?? 'deepseek'
+  const label = provider === 'custom' ? (zh ? '自定义' : 'Custom') : providers[provider].name
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const togglesRef = useRef<HTMLDivElement>(null)
@@ -78,7 +87,13 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   }, [t])
 
   const acceptFiles = (files: File[]) => {
-    if (files.length === 0 || useChatStore.getState().importingHistory || !ensureApiKey()) {
+    if (
+      !native ||
+      mismatch ||
+      files.length === 0 ||
+      useChatStore.getState().importingHistory ||
+      !ensureApiKey()
+    ) {
       return
     }
     const error = addDraftFiles(sessionId, files, useSettings.getState().apiKey ?? '')
@@ -88,7 +103,11 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   }
   const retryFile = useCallback(
     (id: string) => {
-      if (!useChatStore.getState().importingHistory && ensureApiKey()) {
+      if (
+        useSettings.getState().apiKey &&
+        !useChatStore.getState().importingHistory &&
+        ensureApiKey()
+      ) {
         retryDraftAttachment(sessionId, id, useSettings.getState().apiKey ?? '')
       }
     },
@@ -133,7 +152,13 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const recording = voice.status === 'recording'
 
   // 排队、上传中或上传失败的附件都留在输入框，全部上传成功后才能发送
-  const canSend = !importingHistory && !streaming && voice.status === 'idle' && draftReady
+  const canSend =
+    !mismatch &&
+    (native || !attachments.length) &&
+    !importingHistory &&
+    !streaming &&
+    voice.status === 'idle' &&
+    draftReady
 
   const send = () => {
     if (
@@ -144,6 +169,10 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       return
     }
     // 文本与上传完成态由提交动作读取最新快照，不使用上一次渲染的草稿。
+    if (mismatch) {
+      openSettings('provider')
+      return
+    }
     if (!ensureApiKey() || !sendMessage(sessionId)) {
       return
     }
@@ -164,6 +193,46 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
         }
       }}
     >
+      <div className="ob-chat-model">
+        <button
+          type="button"
+          data-model-picker=""
+          data-connected={!!config && !mismatch}
+          disabled={streaming}
+          onClick={() => openSettings('provider')}
+        >
+          <strong>{config ? label : zh ? '连接模型' : 'Connect model'}</strong>
+          <span>
+            {config
+              ? (config.provider === 'custom' ? new URL(config.baseURL).host + ' · ' : '') +
+                config.model
+              : zh
+                ? '选择服务商'
+                : 'Choose a provider'}
+          </span>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+          >
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </button>
+      </div>
+      {mismatch && (
+        <div role="status" className="ob-mismatch">
+          {t('providerMismatch')}
+        </div>
+      )}
+      {!native && !!attachments.length && (
+        <div role="status" className="ob-mismatch">
+          {zh ? '请移除附件，或切回 DeepSeek。' : 'Remove attachments or switch back to DeepSeek.'}
+        </div>
+      )}
       <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
       <div className={styles.textareaWrapper}>
         <textarea
@@ -205,74 +274,101 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       <div className={styles.functionRow}>
         {/* 深度思考 / 智能搜索开关，tooltip 在按钮上方 */}
         <div ref={togglesRef} className={styles.toggles}>
-          <Tooltip content={zh?"向模型提供交互指令并显示交互回答":"Include UI instructions and render interactive answers"}>
-            <button type="button" className={clsx(styles.toggle, enabled && styles.selected)}
-              aria-label="OpenBlocks" aria-pressed={enabled} onClick={toggleBlocks}>
-              <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <rect x="1" y="2" width="6" height="6" rx="1.4"/><rect x="1" y="10" width="6" height="5" rx="1.4"/>
-                <rect x="9" y="10" width="6" height="5" rx="1.4"/><circle cx="12" cy="4" r="3"/>
+          <Tooltip
+            content={
+              zh
+                ? '向模型提供交互指令并显示交互回答'
+                : 'Include UI instructions and render interactive answers'
+            }
+          >
+            <button
+              type="button"
+              className={clsx(styles.toggle, enabled && styles.selected)}
+              aria-label="OpenBlocks"
+              aria-pressed={enabled}
+              onClick={toggleBlocks}
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <rect x="1" y="2" width="6" height="6" rx="1.4" />
+                <rect x="1" y="10" width="6" height="5" rx="1.4" />
+                <rect x="9" y="10" width="6" height="5" rx="1.4" />
+                <circle cx="12" cy="4" r="3" />
               </svg>
               <span className={styles.toggleLabel}>OpenBlocks</span>
             </button>
           </Tooltip>
-          <Tooltip content={t('deactivatedThinkTooltip')}>
-            <button
-              type="button"
-              className={clsx(styles.toggle, thinking && styles.selected)}
-              aria-label={t('thinkingSwitch')}
-              aria-pressed={thinking}
-              onClick={() => setThinking(!thinking)}
-            >
-              <IconThinkOutline14 />
-              <span className={styles.toggleLabel}>{t('thinkingSwitch')}</span>
-            </button>
-          </Tooltip>
-          <Tooltip content={t('deactivatedSearchTooltip')}>
-            <button
-              type="button"
-              className={clsx(styles.toggle, search && styles.selected)}
-              aria-label={t('search')}
-              aria-pressed={search}
-              onClick={() => setSearch(!search)}
-            >
-              <IconGlobeLanguageOutline14 />
-              <span className={styles.toggleLabel}>{t('search')}</span>
-            </button>
-          </Tooltip>
+          {native && !mismatch && (
+            <>
+              <Tooltip content={t('deactivatedThinkTooltip')}>
+                <button
+                  type="button"
+                  className={clsx(styles.toggle, thinking && styles.selected)}
+                  aria-label={t('thinkingSwitch')}
+                  aria-pressed={thinking}
+                  onClick={() => setThinking(!thinking)}
+                >
+                  <IconThinkOutline14 />
+                  <span className={styles.toggleLabel}>{t('thinkingSwitch')}</span>
+                </button>
+              </Tooltip>
+              <Tooltip content={t('deactivatedSearchTooltip')}>
+                <button
+                  type="button"
+                  className={clsx(styles.toggle, search && styles.selected)}
+                  aria-label={t('search')}
+                  aria-pressed={search}
+                  onClick={() => setSearch(!search)}
+                >
+                  <IconGlobeLanguageOutline14 />
+                  <span className={styles.toggleLabel}>{t('search')}</span>
+                </button>
+              </Tooltip>
+            </>
+          )}
         </div>
         <div className={styles.right}>
-          <VoiceButton
-            status={voice.status}
-            disabled={!voice.available}
-            seconds={voice.seconds}
-            onClick={() => {
-              if (
-                voice.status !== 'idle' ||
-                (!useChatStore.getState().importingHistory && ensureApiKey())
-              ) {
-                void voice.toggle()
-              }
-            }}
-          />
-          <IconButton
-            size="m"
-            tone="primary"
-            icon={<IconPaperclipOutline16 />}
-            tooltip={t('uploadFile')}
-            disabled={importingHistory}
-            onClick={() => ensureApiKey() && fileInputRef.current?.click()}
-          />
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            hidden
-            accept={ACCEPT}
-            onChange={(event) => {
-              acceptFiles(Array.from(event.target.files ?? []))
-              event.target.value = ''
-            }}
-          />
+          {native && !mismatch && (
+            <>
+              <VoiceButton
+                status={voice.status}
+                disabled={!voice.available}
+                seconds={voice.seconds}
+                onClick={() => {
+                  if (
+                    voice.status !== 'idle' ||
+                    (!useChatStore.getState().importingHistory && ensureApiKey())
+                  ) {
+                    void voice.toggle()
+                  }
+                }}
+              />
+              <IconButton
+                size="m"
+                tone="primary"
+                icon={<IconPaperclipOutline16 />}
+                tooltip={t('uploadFile')}
+                disabled={importingHistory}
+                onClick={() => ensureApiKey() && fileInputRef.current?.click()}
+              />
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                hidden
+                accept={ACCEPT}
+                onChange={(event) => {
+                  acceptFiles(Array.from(event.target.files ?? []))
+                  event.target.value = ''
+                }}
+              />
+            </>
+          )}
           {streaming && sessionId ? (
             <button
               type="button"

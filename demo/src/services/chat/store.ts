@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { getAbortReason, throwIfAborted } from '../../utils/abort.js'
 import { createId } from '../../utils/id.js'
 import { ApiError, streamMessage } from '../api/client.js'
+import { compatible, destination } from '../api/connection.js'
+import { streamCompatible } from '../api/compatible.js'
 import type { ChatModel, CreateMessageRequest } from '../api/types.js'
 import { extractFileIds, getFileErrorCode, isRetryableApiError } from '../api/errors.js'
 import {
@@ -264,15 +266,17 @@ export const bindChatPersistence = () => {
 
 /** 按当前开关创建回复：深度思考对应 thinking，智能搜索控制 deepseek_web_search。 */
 const createReply = (): AssistantMessage => {
-  const { thinking, search } = useSettings.getState()
+  const { thinking, search, connection } = useSettings.getState()
+  const external = !!connection && connection.provider !== 'deepseek'
   return {
     id: createId(),
     role: 'assistant',
     createdAt: Date.now(),
-    model: MODEL,
-    thinking,
-    search,
-    prefix: true,
+    external,
+    model: connection?.model ?? MODEL,
+    thinking: !external && thinking,
+    search: !external && search,
+    prefix: !external,
     status: 'pending',
     blocks: [],
   }
@@ -564,6 +568,13 @@ export const sendMessage = (targetSessionId: string | null) => {
     return false
   }
   const { text, files } = prepared
+  const { connection } = useSettings.getState()
+  if (
+    !connection ||
+    (targetSessionId && !compatible(getSession(targetSessionId)?.destination, connection))
+  )
+    return false
+  if (connection.provider !== 'deepseek' && files.length) return false
   const now = Date.now()
   let sessionId = targetSessionId
   if (
@@ -575,7 +586,9 @@ export const sendMessage = (targetSessionId: string | null) => {
   if (sessionId === null) {
     const session: Session = {
       id: createId(),
-      title: '',
+      destination: destination(connection),
+      title:
+        connection.provider === 'deepseek' ? '' : text.trim().replace(/\s+/g, ' ').slice(0, 60),
       createdAt: now,
       updatedAt: now,
       messages: [],
@@ -993,7 +1006,10 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
     titleRequests.add(controller)
   }
   set((state) => ({ streaming: { ...state.streaming, [sessionId]: controller } }))
-  const system = useBlocks.getState().enabled ? withOpenBlocks(SYSTEM_PROMPT) : SYSTEM_PROMPT
+  const { connection } = useSettings.getState()
+  const native = connection?.provider === 'deepseek'
+  const base = native ? SYSTEM_PROMPT : ''
+  const system = useBlocks.getState().enabled ? withOpenBlocks(base) : base
   let reply = initial
   let frame = 0
   const flush = () => {
@@ -1009,12 +1025,20 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
       let preparing = true
       let receivedContent = false
       try {
-        const prepared = await prepareFiles(sessionId, request, controller.signal)
+        if (!connection || !compatible(getSession(sessionId)?.destination, connection)) {
+          preparing = false
+          throw new ApiError('protocol', { key: 'providerMismatch' })
+        }
+        const prepared = native
+          ? await prepareFiles(sessionId, request, controller.signal)
+          : request
         preparing = false
         // 附件就绪后获取本轮信息；续写沿用原回答快照，重新生成的快照独立保存。
-        const latestReminder = prepared.prefix
-          ? prepared.prefix.latestReminder
-          : createLatestReminder(useSettings.getState())
+        const latestReminder = !native
+          ? undefined
+          : prepared.prefix
+            ? prepared.prefix.latestReminder
+            : createLatestReminder(useSettings.getState())
         reply = { ...reply, latestReminder }
         updateReply(sessionId, reply)
         persist(sessionId)
@@ -1025,19 +1049,21 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           initial.thinking ?? false,
           latestReminder
         )
-        const events = streamMessage(
-          useSettings.getState().apiKey ?? '',
-          {
-            model: initial.model ?? MODEL,
-            system,
-            messages,
-            thinking: { type: initial.thinking ? 'enabled' : 'disabled' },
-            safety_check: SAFETY_CHECK,
-            tools: serverTools(initial.search ?? false),
-            ...(titleRequests.has(controller) ? { title: { enabled: true } } : {}),
-          },
-          controller.signal
-        )
+        const events = !native
+          ? streamCompatible(connection, system, messages, controller.signal)
+          : streamMessage(
+              connection.key,
+              {
+                model: initial.model ?? MODEL,
+                system,
+                messages,
+                thinking: { type: initial.thinking ? 'enabled' : 'disabled' },
+                safety_check: SAFETY_CHECK,
+                tools: serverTools(initial.search ?? false),
+                ...(titleRequests.has(controller) ? { title: { enabled: true } } : {}),
+              },
+              controller.signal
+            )
         const blockIndexes = new Map<number, number>()
         for await (const event of events) {
           receivedContent ||= event.type === 'content_block_start'
@@ -1078,6 +1104,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
         }
         // 附件失效：重新补传后重发。收到过内容块（含丢弃的客户端工具）后不自动重发。
         if (
+          native &&
           attempt < FILE_RETRY_LIMIT &&
           !receivedContent &&
           reuploadInvalidatedFiles(sessionId, request, error)

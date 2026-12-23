@@ -74,6 +74,12 @@ export async function server() {
       '.woff': 'font/woff',
       '.ttf': 'font/ttf',
     }
+    if (extname(file) === '.html') {
+      const csp = readFileSync(resolve(root, '_headers'), 'utf8').match(
+        /Content-Security-Policy: (.*)/,
+      )[1]
+      res.setHeader('Content-Security-Policy', csp)
+    }
     res.writeHead(200, { 'Content-Type': type[extname(file)] || 'application/octet-stream' })
     res.end(readFileSync(file))
   })

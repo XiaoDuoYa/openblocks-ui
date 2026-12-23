@@ -10,7 +10,7 @@
 - [Protocol](docs/protocol.md) — supported JSX, shared state, events and budgets
 - [Component catalog](docs/components.json) — machine-readable signatures
 - [Browser extension](extension/README.md) — site grants and visible instructions
-- [Reference client](demo/README.md) — local samples and optional DeepSeek requests
+- [Reference client](demo/README.md) — local samples, native DeepSeek, Chat Completions and Messages providers
 
 ## Generate and verify
 

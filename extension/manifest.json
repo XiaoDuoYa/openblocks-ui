@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "OpenBlocks UI",
   "description": "Interactive answers in supported chat pages. Insert visible instructions or render existing OpenBlocks replies.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "permissions": ["storage", "scripting", "activeTab"],
   "optional_host_permissions": [
     "https://chat.deepseek.com/*",
@@ -10,9 +10,18 @@
     "https://claude.ai/*",
     "https://gemini.google.com/*"
   ],
-  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
-  "action": { "default_popup": "popup.html", "default_title": "OpenBlocks UI" },
-  "background": { "service_worker": "background.js" },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "OpenBlocks UI"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; connect-src 'none'"
   },

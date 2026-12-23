@@ -2,13 +2,41 @@
 
 This is a reference client for the SDK. It adapts [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo) v0.1.4 whose original code keeps its [MIT license](LICENSE). OpenBlocks UI additions use [MITNC-1.0](LICENSING.md). See [the upstream description](UPSTREAM.md) for the original project. OpenBlocks UI is independent of DeepSeek.
 
+[Open in English](https://openblocks.heyxiaoduo.xyz/?lang=en) · [中文体验](https://openblocks.heyxiaoduo.xyz/?lang=zh#workshop)
+
 From the parent directory run `npm ci` and `npm run dev`. For an offline build use `npm run build:all` and open `demo/dist/index.html`. The [release ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/latest) includes the build.
 
 The demo starts in English on a fresh profile. Use the language switch to choose Chinese. The browser remembers your preference.
 
 The example tab contains five authored Markdown responses from [examples](../examples/). Replay simulates incoming text. Source shows the exact input to the renderer. No account or network is needed for these actions. Use a modern browser with Workers, WebAssembly and IndexedDB. If local file access is restricted, use the development server.
 
-**New chat** uses the real DeepSeek API only after you supply your own key. Requests and uploads are billable or subject to the provider's policies. A key is held in memory until reload. This fork uses separate local storage keys and an IndexedDB database named `openblocks-demo`. Local history survives reload and is independent of the gallery. Do not use sensitive data in a demonstration.
+## Use your own provider
+
+Go to **New chat → Connect model**. Use a restricted test key issued by your provider. Keep the model ID if your account supports it or select another. **List models** is optional and sends a request to the selected endpoint. You can type a model ID directly even if the service does not expose a list.
+
+| Choice | API | Capabilities |
+| --- | --- | --- |
+| DeepSeek | Native DeepSeek Messages | Existing file, voice, thinking and search controls |
+| OpenAI, Gemini, OpenRouter | Chat Completions | Text chat and interactive answers |
+| Claude | Anthropic Messages | Text chat and interactive answers |
+| Custom | Chat Completions or Messages | Your own compatible endpoint and model ID |
+
+<p align="center">
+ <img src="../docs/media/custom.png" width="48%" alt="Custom endpoint settings">
+ <img src="../docs/media/provider-zh.png" width="48%" alt="Chinese model settings">
+</p>
+
+Use a trusted HTTPS base URL including the version path, such as `https://api.example.com/v1`. A matching full endpoint works too. The client appends `/chat/completions` or `/messages` once. Localhost and 127.0.0.1 can use HTTP and omit the key. The browser may require explicit local network access. There is no open relay. Services that reject cross-origin browser requests require their own supported gateway. Use only providers you trust and keep production keys server-side.
+
+A key stays in the page's memory until **Clear key** or reload. Changing destinations starts a separate chat. Only the selected provider receives the text of a live request. Provider charges may apply. Previous chats and attachments are kept in the browser's `openblocks-demo` IndexedDB database. The five examples do not access this history. See [Security](../SECURITY.md).
+
+## Hosting
+
+The Cloudflare Pages project builds from the repository root with `npm run build:all` and serves only `demo/dist`. Deployment is manual. The [headers](public/_headers) restrict scripts and allow the embedded worker and browser-to-provider requests. The site does not need any model credentials in its build configuration. Only the interface language and example ID are read from the public URL.
+
+## Provider boundary
+
+[Connection handling](src/services/api/connection.ts) binds a conversation to a provider or an opaque ID for a custom endpoint. The [adapter](src/services/api/compatible.ts) translates provider text streams to the existing message events. It strips provider-specific reminders and tool data from outgoing text chat. Native DeepSeek controls use the original API paths with a DeepSeek key only.
 
 ## Integration points
 

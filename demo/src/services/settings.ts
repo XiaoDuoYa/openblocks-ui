@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { Connection } from './api/connection.js'
 import type { TtsVoice } from './api/speech.js'
 import { normalizeLocation, type UserLocation } from './location.js'
 
@@ -9,7 +10,9 @@ export type ThemePreference = 'light' | 'dark' | 'system'
 
 /** API Key 仅存于当前页内存，展示偏好可在本机保留。 */
 type Settings = {
+  // Only native DeepSeek features can read apiKey.
   apiKey: string | null
+  connection: Connection | null
   locale: Locale
   themePreference: ThemePreference
   location: UserLocation | null
@@ -54,6 +57,9 @@ export const isChineseBrowser = (): boolean =>
   (typeof navigator === 'undefined' ? 'zh' : navigator.language).toLowerCase().startsWith('zh')
 
 const initialLocale = (): Locale => {
+  const lang = new URLSearchParams(location.search).get('lang')
+  if (lang === 'zh' || lang === 'zh-CN') return 'zh-CN'
+  if (lang === 'en' || lang === 'en-US') return 'en-US'
   const saved = read(KEYS.locale)
   if (saved === 'zh-CN' || saved === 'en-US') {
     return saved
@@ -88,6 +94,7 @@ const initialTtsVoice = (): TtsVoice => (read(KEYS.ttsVoice) === 'tide' ? 'tide'
 
 export const useSettings = create<Settings>(() => ({
   apiKey: null,
+  connection: null,
   locale: initialLocale(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
@@ -98,6 +105,11 @@ export const useSettings = create<Settings>(() => ({
 }))
 
 export const setLocale = (locale: Locale) => {
+  const url = new URL(location.href)
+  if (url.searchParams.has('lang')) {
+    url.searchParams.delete('lang')
+    history.replaceState(null, '', url.href)
+  }
   write(KEYS.locale, locale)
   useSettings.setState({ locale })
 }
@@ -118,8 +130,11 @@ export const setTtsVoice = (ttsVoice: TtsVoice) => {
   useSettings.setState({ ttsVoice })
 }
 
-export const setApiKey = (apiKey: string | null) => {
-  useSettings.setState({ apiKey })
+export const setConnection = (connection: Connection | null) => {
+  useSettings.setState({
+    connection,
+    apiKey: connection?.provider === 'deepseek' ? connection.key : null,
+  })
 }
 
 export const setThinking = (thinking: boolean) => {

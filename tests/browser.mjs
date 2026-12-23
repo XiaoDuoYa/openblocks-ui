@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { PNG } from 'pngjs'
 import { server, integration } from './fixture.mjs'
 import { extensionTest } from './extension.mjs'
+import { providerTest } from './providers.mjs'
 
 const staticDemo = pathToFileURL(resolve('demo/dist/index.html')).href
 async function sdk(browser, site) {
@@ -269,6 +270,7 @@ try {
   await sdk(browser, site)
   await gallery(browser)
   await integration(browser, site)
+  await providerTest(browser, site)
 } finally {
   site.stop()
   await browser.close()

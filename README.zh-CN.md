@@ -1,30 +1,40 @@
 <h1 align="center">OpenBlocks UI</h1>
 
-<p align="center"><strong>在对话里，直接用起来。</strong></p>
+<p align="center"><strong>让 AI 的回答变成可以直接操作的小工具。</strong></p>
 <p align="center">
-  <a href="https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.1.0/openblocks-ui-demo-0.1.0.zip">体验 Demo</a> ·
-  <a href="#浏览器扩展">浏览器扩展</a> ·
+  <a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#workshop"><strong>免密钥体验</strong></a> ·
+  <a href="#浏览器扩展">安装扩展</a> ·
   <a href="#开发者接入">开发者接入</a> ·
-  <a href="#交给编程-agent">Agent 接入指令</a> ·
+  <a href="#交给编程-agent">交给 Agent</a> ·
   <a href="README.md">English</a>
 </p>
 
-回答还在生成，你就能拖动票价，后面出现的图表会沿用新价格。复习完第一科，再把计划改成均衡复习，进度会按新的时间分配重新计算。
+**[打开中文 Demo](https://openblocks.heyxiaoduo.xyz/?lang=zh#workshop)**，拖动票价，看保本人数和图表如何变化。想问自己的问题，点「新对话」→「连接模型」，选择服务商并填写 API Key。浏览五个现成示例无需密钥。
+
+在已有聊天网站使用，直接[下载扩展](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-extension-0.2.0.zip)，解压后在浏览器扩展管理页打开开发者模式，加载文件夹并启用当前网站。给自己的应用接入，复制[这段指令](#交给编程-agent)给编程 Agent。
 
 <p align="center">
-  <a href="examples/workshop.md"><img src="docs/media/workshop-zh.gif" width="62%" alt="工作坊预算随票价、报名人数和推广费变化，图表可以反向调节人数"></a>
-  <a href="examples/study.md"><img src="docs/media/study-zh.gif" width="33%" alt="复习调度器按时间、科目和完成情况重新安排进度"></a>
+  <a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#workshop"><img src="docs/media/workshop-zh.gif" width="62%" alt="工作坊预算随票价、报名人数和推广费变化，图表可以反向调节人数"></a>
+  <a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#study"><img src="docs/media/study-zh.gif" width="33%" alt="复习调度器按时间、科目和完成情况重新安排进度"></a>
 </p>
 
 OpenBlocks UI 让模型在 Markdown 正文中插入小段 JSX 和计算逻辑。每条回答的代码都在本地独立的 QuickJS 环境中运行，多个交互区可以共享状态。操作控件不需要再次请求模型。
 
-**[下载聊天 Demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.1.0/openblocks-ui-demo-0.1.0.zip)**，解压后打开 `index.html`，点击右上角的「中文」。五个例子都可以直接体验。点击「源码」查看回答原文，点击「新对话」可以用自己的 DeepSeek API Key 聊天。[参考客户端](demo/)基于 [DeepSeek 官方 chat-demo](https://github.com/deepseek-ai/chat-demo) 改造。
+## 连接自己的模型
+
+支持 **DeepSeek、OpenAI、Claude、Gemini、OpenRouter** 和**自定义接口**。选择服务商，填写密钥，输入模型 ID 或点击「获取列表」。自定义接口可选 OpenAI Chat Completions 或 Anthropic Messages 格式。地址填到版本前缀，例如 https://api.example.com/v1。
+
+<p align="center"><img src="docs/media/custom-zh.png" width="610" alt="模型设置中选择自定义接口、填写地址和模型名称"></p>
+
+浏览器直连所选接口。建议使用限额测试密钥，刷新即清除。在线请求可能产生服务商费用，接口需允许浏览器跨域访问。切换服务商会新建对话，保留原有记录。[服务商说明](demo/README.md) · [下载离线 Demo](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-demo-0.2.0.zip)
 
 ## 浏览器扩展
 
-1. [下载扩展 ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.1.0/openblocks-ui-extension-0.1.0.zip) 并解压。
+1. [下载扩展 ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-extension-0.2.0.zip) 并解压。
 2. Chrome 或 Edge 打开扩展管理，启用开发者模式，选择「加载已解压的扩展程序」，选中含有 `manifest.json` 的文件夹。
 3. 打开支持的对话网站，点击浏览器工具栏里的 OpenBlocks UI，启用当前网站。写好问题后点「+ OpenBlocks」，检查指令，再用网站原有的发送按钮。
+
+<p align="center"><img src="docs/media/extension-zh.png" width="316" alt="浏览器扩展中的网站开关、手动添加、自动添加与仅展示"></p>
 
 | 模式 | 行为 |
 | --- | --- |
@@ -39,15 +49,15 @@ OpenBlocks UI 让模型在 Markdown 正文中插入小段 JSX 和计算逻辑。
 沿用现有模型、消息历史和流式传输。在构造请求时加入一次指令，在助手正文位置接入渲染器。
 
 ```sh
-gh release download v0.1.0 -R XiaoDuoYa/openblocks-ui -p 'openblocks-ui-0.1.0.tgz'
-npm install ./openblocks-ui-0.1.0.tgz
+gh release download v0.2.0 -R XiaoDuoYa/openblocks-ui -p 'openblocks-ui-0.2.0.tgz'
+npm install ./openblocks-ui-0.2.0.tgz
 ```
 
 ### 交给编程 Agent
 
 ```text
 把 OpenBlocks UI 接入当前聊天项目。先阅读
-https://github.com/XiaoDuoYa/openblocks-ui 的 INSTALL.md，使用 v0.1.0 Release。
+https://github.com/XiaoDuoYa/openblocks-ui 的 INSTALL.md，使用 v0.2.0 Release。
 保留原来的模型、流式传输、Markdown 和鉴权。
 提供开关，只添加一次提示词，只渲染助手正文。
 用本地样例验证生成中可操作、跨区域联动、停止和关闭恢复。
@@ -115,14 +125,18 @@ return <Metric label="总片数" value={2*n}/>
 
 第二段还没生成完，第一段就能操作。不同回答里相同的状态名互不影响。简单问题直接回答，需要试算、比较或学习时再组合控件、图形与计算逻辑。
 
-<details>
-<summary><strong>一条回答还可以做什么？</strong></summary>
+## 更多交互示例
 
-<p align="center"><a href="examples/skyline.md"><img src="docs/media/preview.gif" width="534" alt="熄灭全城灯光后，星鲸从窗前游过"></a></p>
+拖动光源观察折射，或旋转点云、切换形态。下方图片直达对应示例。
 
-试试[窗边夜景](examples/skyline.md)、[光学实验](examples/light.md)和[三维点云](examples/shapes.md)。[查看演示录屏](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.1.0/openblocks-ui-zh.mp4)。
+<p align="center">
+  <a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#light"><img src="docs/media/light-zh.png" width="46%" alt="玻璃与空气的折射实验"></a>
+  <a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#shapes"><img src="docs/media/shape-zh.png" width="51%" alt="可旋转的三维点云"></a>
+</p>
 
-</details>
+<p align="center"><a href="https://openblocks.heyxiaoduo.xyz/?lang=zh#skyline"><img src="docs/media/preview.gif" width="534" alt="熄灭全城灯光后，星鲸从窗前游过"></a></p>
+
+试试[窗边夜景](examples/skyline.md)、[光学实验](examples/light.md)和[三维点云](examples/shapes.md)。[查看演示录屏](https://github.com/XiaoDuoYa/openblocks-ui/releases/download/v0.2.0/openblocks-ui-zh.mp4)。
 
 ## 从源码运行
 
