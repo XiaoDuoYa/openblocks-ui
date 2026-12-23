@@ -8,6 +8,12 @@ Bring generative UI to the AI you already use. Turn answers into interactive cha
 
 Inspired by [OpenAI’s engineering article on Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/). OpenBlocks UI is an independent project with no OpenAI affiliation.
 
+<p>
+  <a href="https://github.com/XiaoDuoYa/openblocks-ui/releases/latest"><img src="docs/media/button-extension.svg" alt="Get browser extension" height="44"></a>
+  <a href="https://openblocks.heyxiaoduo.xyz/?lang=en"><img src="docs/media/button-demo.svg" alt="Try live demo" height="44"></a>
+  <a href="#developer-sdk"><img src="docs/media/button-sdk.svg" alt="Developer SDK" height="44"></a>
+</p>
+
 ---
 
 > [!TIP]
