@@ -58,7 +58,7 @@ const initialLocale = (): Locale => {
   if (saved === 'zh-CN' || saved === 'en-US') {
     return saved
   }
-  return isChineseBrowser() ? 'zh-CN' : 'en-US'
+  return 'en-US'
 }
 
 const initialLocation = (): UserLocation | null => {

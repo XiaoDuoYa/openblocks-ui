@@ -106,11 +106,8 @@
   cursor: grab;
   min-width: 0;
   max-width: 100%;
-  border-radius: 12px;
+  border-radius: 14px;
   touch-action: none;
-}
-.ui-cloud:active {
-  cursor: grabbing;
 }
 @media (prefers-reduced-motion: no-preference) {
   .ui-cloud path {
@@ -621,11 +618,6 @@
   padding: clamp(16px, 3.2cqw, 23px);
   border-radius: 17px;
   border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-}
-.ui-cloud {
-  border-radius: 14px;
-  touch-action: none;
-  cursor: grab;
 }
 .ui-cloud:active {
   cursor: grabbing;

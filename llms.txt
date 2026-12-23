@@ -1,0 +1,31 @@
+# OpenBlocks UI
+
+> Add optional interactive regions to ordinary assistant Markdown. Existing chat transport stays unchanged. Two delivery paths share a sandboxed renderer.
+
+## Integrate
+
+- [Agent handoff](prompts/agent.md) — paste this into a coding agent
+- [Install](INSTALL.md) — release tarball, request builder, assistant renderer, rollback
+- [SDK](docs/api.md) — React, DOM, custom element, Markdown-it, theming, worker
+- [Protocol](docs/protocol.md) — supported JSX, shared state, events and budgets
+- [Component catalog](docs/components.json) — machine-readable signatures
+- [Browser extension](extension/README.md) — site grants and visible instructions
+- [Reference client](demo/README.md) — local samples and optional DeepSeek requests
+
+## Generate and verify
+
+- [Minimal prompt](prompts/minimal.md)
+- [Standard prompt](prompts/standard.md)
+- [Extended prompt](prompts/extended.md)
+- [Linked controls](examples/counter.md)
+- [Live calculation](examples/workshop.md)
+- [Science](examples/light.md)
+- [Planner](examples/study.md)
+- [Shared animated scene](examples/skyline.md)
+- [Point cloud](examples/shapes.md)
+
+## Constraints
+
+- [Security](SECURITY.md) — assistant channel only, untrusted output, guest restrictions
+- [License](LICENSE) — MITNC-1.0, LicenseRef-MITNC-1.0
+- [Notice](NOTICE) — upstream materials retain their licenses

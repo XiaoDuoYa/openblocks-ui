@@ -4,6 +4,8 @@ This is a reference client for the SDK. It adapts [deepseek-ai/chat-demo](https:
 
 From the parent directory run `npm ci` and `npm run dev`. For an offline build use `npm run build:all` and open `demo/dist/index.html`. The [release ZIP](https://github.com/XiaoDuoYa/openblocks-ui/releases/latest) includes the build.
 
+The demo starts in English on a fresh profile. Use the language switch to choose Chinese. The browser remembers your preference.
+
 The example tab contains five authored Markdown responses from [examples](../examples/). Replay simulates incoming text. Source shows the exact input to the renderer. No account or network is needed for these actions. Use a modern browser with Workers, WebAssembly and IndexedDB. If local file access is restricted, use the development server.
 
 **New chat** uses the real DeepSeek API only after you supply your own key. Requests and uploads are billable or subject to the provider's policies. A key is held in memory until reload. This fork uses separate local storage keys and an IndexedDB database named `openblocks-demo`. Local history survives reload and is independent of the gallery. Do not use sensitive data in a demonstration.

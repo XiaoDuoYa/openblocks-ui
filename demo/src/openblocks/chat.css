@@ -14,7 +14,7 @@
   font-weight: 600 800;
 }
 .ob-chat {
-  font-family: OBText, var(--dsw-font-family);
+  font-family: var(--dsw-font-family);
   font-weight: 400;
   position: absolute;
   inset: 0;

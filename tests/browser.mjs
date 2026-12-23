@@ -122,6 +122,13 @@ async function gallery(browser) {
     return route.abort()
   })
   await page.goto(staticDemo)
+  // Fresh installs start in English, even in a Chinese browser.
+  await page.getByText('Point cloud', { exact: true }).first().waitFor()
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en-US')
+  await page.getByRole('button', { name: 'Language' }).click()
+  await page.getByText('流动点云', { exact: true }).first().waitFor()
+  await page.reload()
+  await page.getByText('流动点云', { exact: true }).first().waitFor()
   const choose = async (id) => {
     await page.locator('[data-choose=' + id + ']').click()
     await page.locator('[data-example=' + id + ']').waitFor()
@@ -177,6 +184,29 @@ async function gallery(browser) {
   await a.getByText('夜幕降临').waitFor()
   await fits()
   await choose('workshop')
+  const ticket = a.getByRole('slider').first()
+  const range = await ticket.boundingBox()
+  const cdp = await page.context().newCDPSession(page)
+  const dragEvent = (type, value, buttons) =>
+    cdp.send('Input.dispatchMouseEvent', {
+      type,
+      x: range.x + 8 + ((value - 80) / 220) * (range.width - 16),
+      y: range.y + range.height / 2,
+      button: 'left',
+      buttons,
+      clickCount: type === 'mouseMoved' ? 0 : 1,
+    })
+  await dragEvent('mouseMoved', 160, 0)
+  await dragEvent('mousePressed', 160, 1)
+  for (const price of [150, 140, 130, 120]) await dragEvent('mouseMoved', price, 1)
+  await dragEvent('mouseReleased', 120, 0)
+  await a.getByText('−¥450', { exact: true }).waitFor()
+  await b.getByText('还差 6 人回本。').waitFor()
+  await dragEvent('mousePressed', 120, 1)
+  await dragEvent('mouseMoved', 160, 1)
+  await dragEvent('mouseReleased', 160, 0)
+  await a.getByText('¥270', { exact: true }).waitFor()
+  await cdp.detach()
   await b.getByRole('slider').press('ArrowRight')
   await a.getByText('¥385', { exact: true }).waitFor()
   await a.getByRole('switch').click()

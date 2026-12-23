@@ -1,4 +1,4 @@
-**What would it take to break even?** Try this sample budget for a weekend workshop. Each seat costs ¥45 in supplies, plus ¥1,800 for the room.
+**Start with the costs.** The room is ¥1,800 and supplies cost ¥45 per guest. Try different ticket prices for a 30-seat workshop.
 
 ```openblocks
 const en=!locale.startsWith("zh")
@@ -20,7 +20,7 @@ return <Stack panel>
 </Stack>
 ```
 
-At each attendance level, subtract all costs from ticket sales. Select a point to update the estimate above.
+Pick a point on the line to see how many bookings cover the costs.
 
 ```openblocks
 const en=!locale.startsWith("zh")
@@ -34,7 +34,7 @@ const more=need-seats
 const floor=Math.ceil(fixed/30+45)
 return <Stack gap={13}>
  <Chart data={counts.map(n=>n*each-fixed)} labels={counts.map(n=>n+(en?" seats":" 人"))} value={seats} onChange={setSeats} format={x=>(x<0?"−":"")+"¥"+Math.abs(x)}/>
- <Text>{need>30?(en?"Even a full room needs a price of at least ¥"+floor+".":"满座也无法回本，单人票价至少需要 "+floor+" 元。"):more>0?(en?"Sell "+more+" more seats to break even.":"还差 "+more+" 人回本。"):(en?"You can lose "+(-more)+" bookings and still cover costs.":"还可减少 "+(-more)+" 个名额而不亏损。")}</Text>
+ <Text>{need>30?(en?"Even a full room needs a price of at least ¥"+floor+".":"满座也无法回本，单人票价至少需要 "+floor+" 元。"):more>0?(en?"Sell "+more+" more "+(more===1?"ticket":"tickets")+" to break even.":"还差 "+more+" 人回本。"):more===0?(en?"One fewer booking would put you below cost.":"刚好达到保本人数，再少一人就会亏损。"):(en?"You can lose "+(-more)+(more===-1?" booking":" bookings")+" and still cover costs.":"还可减少 "+(-more)+" 个名额而不亏损。")}</Text>
  <Caption>{en?"Sales − supplies − fixed costs":"票款 − 物料费 − 固定开支"}　¥{seats*price} − ¥{seats*45} − ¥{fixed} = ¥{seats*each-fixed}</Caption>
 </Stack>
 ```
