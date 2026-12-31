@@ -47,6 +47,25 @@ try {
   assert.equal(result.trim(), 'ok')
   assert.equal(cli('remove', '--yes', '--skills').applied, true)
   assert.ok(!existsSync(join(temp, 'openblocks/answer.mjs')))
+  assert.ok(cli('init', '--framework', 'dsh', '--yes').applied)
+  const dsh = join(temp, 'openblocks/dsh')
+  assert.equal(JSON.parse(readFileSync(join(dsh, 'package.json'))).version, version)
+  for (const file of ['LICENSE', 'NOTICE', 'dist/worker.js', 'dist/THIRD_PARTY_NOTICES.txt']) {
+    assert.ok(readFileSync(join(dsh, file.replace('dist/', ''))).equals(readFileSync(file)))
+  }
+  assert.match(readFileSync(join(dsh, 'THIRD_PARTY_NOTICES.txt'), 'utf8'), /@deepseek-ai\/schemastery/)
+  assert.equal(
+    run(
+      '--input-type=module',
+      '-e',
+      `
+    import { Config, createPromptSection } from './openblocks/dsh/index.js'
+    if (!createPromptSection(Config({})).text().includes('[OpenBlocks v1]')) throw Error('Missing DSH prompt')
+  `,
+    ),
+    '',
+  )
+  assert.ok(cli('remove', '--framework', 'dsh', '--yes').changes.every((c) => c.action === 'remove'))
   console.log('✓ Empty project · packaged SDK, CLI, adapters, prompts, VM and removal')
 } finally {
   rmSync(temp, { recursive: true, force: true })

@@ -57,6 +57,9 @@ export function createRenderer(options: Options = {}) {
     hosts.delete(id)
   }
   return {
+    hasView(id: string) {
+      return !broken && !!views.get(id)?.tree
+    },
     update(blocks: BlockInput[], resolve: (id: string) => HTMLElement | null | undefined) {
       if (closed) return
       const keys = new Set(blocks.map((b) => b.id))

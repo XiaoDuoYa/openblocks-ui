@@ -16,13 +16,13 @@ const exists = (path) => lstatSync(path, { throwIfNoEntry: false })
 const help = `OpenBlocks UI ${pkg.version}
 
   openblocks-ui doctor                  Inspect this project without running its code
-  openblocks-ui init [--yes] [--skills] Prepare a React or DOM adapter and an example
+  openblocks-ui init [--yes] [--skills] Prepare a React, DOM or DSH adapter
   openblocks-ui remove [--yes] [--skills] Remove unchanged generated files only
   openblocks-ui prompt [--mode minimal|standard|extended|agent]
   openblocks-ui validate <file.md|-> [--require-block]
   openblocks-ui test                    Exercise two connected UI regions
 
-Use --framework react|dom to override detection. Add --json for scripts.
+Use --framework react|dom|dsh to override detection. Add --json for scripts.
 init and remove preview changes until --yes is passed. No network calls.`
 
 function inspect() {
@@ -48,22 +48,54 @@ function inspect() {
       : 'Install the SDK release tarball in this app before importing the adapter.',
   }
 }
+function dshFiles() {
+  const manifest = JSON.parse(own('src/dsh/manifest.json'))
+  const worker = own('dist/worker.js')
+  const files = {
+    'openblocks/dsh/package.json':
+      JSON.stringify({ ...manifest, version: pkg.version }, null, 2) + '\n',
+    'openblocks/dsh/index.js': own('dist/dsh/host.js'),
+    'openblocks/dsh/client.js': `window.__ModuleLoader__.load({
+  id: ${JSON.stringify(manifest.name)},
+  factory(require) {
+    const module = { exports: {} }
+    const exports = module.exports
+    const __WORKER_SOURCE__ = ${JSON.stringify(worker)};
+    ${own('dist/dsh/client.cjs')}
+    return module.exports
+  }
+})
+`,
+    'openblocks/dsh/worker.js': worker,
+    'openblocks/dsh/docs/DETAIL.md': own('docs/dsh.md'),
+    'openblocks/dsh/LICENSE': own('LICENSE'),
+    'openblocks/dsh/NOTICE': own('NOTICE'),
+    'openblocks/dsh/THIRD_PARTY_NOTICES.txt': own('dist/THIRD_PARTY_NOTICES.txt'),
+  }
+  for (const file of ['cordis.patch.yml', 'icon.svg', 'locale/en.json', 'locale/zh.json'])
+    files['openblocks/dsh/' + file] = own('src/dsh/' + file)
+  return files
+}
+
 function generate(options, remove) {
   const detected = inspect()
   const framework = options.framework ?? detected.framework
-  if (!['dom', 'react'].includes(framework)) throw Error('Expected react or dom')
+  if (!['dom', 'react', 'dsh'].includes(framework)) throw Error('Expected react, dom or dsh')
   const ext = detected.typescript ? 'ts' : 'mjs'
-  const files = {
-    ['openblocks/system.' + ext]: `import { withOpenBlocks } from 'openblocks-ui/prompt'
+  const files =
+    framework === 'dsh'
+      ? dshFiles()
+      : {
+          ['openblocks/system.' + ext]: `import { withOpenBlocks } from 'openblocks-ui/prompt'
 
 // Call once when constructing the system message. Keep the stored transcript intact.
 export function systemForChat(original = '', enabled = true) {
   return enabled ? withOpenBlocks(original) : original
 }
 `,
-    'openblocks/sample.md': own('examples/counter.md'),
-    'openblocks/LICENSE': own('LICENSE'),
-  }
+          'openblocks/sample.md': own('examples/counter.md'),
+          'openblocks/LICENSE': own('LICENSE'),
+        }
   if (framework === 'react') {
     files['openblocks/Answer.' + (detected.typescript ? 'tsx' : 'jsx')] = `'use client'
 import * as React from 'react'
@@ -74,7 +106,7 @@ export function Answer(props${detected.typescript ? ': OpenBlocksProps' : ''}) {
   return React.createElement(OpenBlocks, props)
 }
 `
-  } else {
+  } else if (framework === 'dom') {
     files['openblocks/answer.' + ext] =
       `import { mount${detected.typescript ? ', type ContentOptions' : ''} } from 'openblocks-ui/web'
 
@@ -131,8 +163,12 @@ export function attachAnswer(container${detected.typescript ? ': HTMLElement' : 
       : !options.yes
         ? 'Add --yes to apply.'
         : remove
-          ? 'Review the remaining imports and dependency.'
-          : 'Import systemForChat in the request builder and the answer adapter in your message list. See INSTALL.md.',
+          ? framework === 'dsh'
+            ? 'Check the DSH profile for remaining links.'
+            : 'Review the remaining imports and dependency.'
+          : framework === 'dsh'
+            ? 'Install openblocks/dsh as a local DeepSeek Harness bundle. See INSTALL.md.'
+            : 'Import systemForChat in the request builder and the answer adapter in your message list. See INSTALL.md.',
   }
 }
 

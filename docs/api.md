@@ -79,6 +79,6 @@ This example is for complete messages. Preserve the same placeholder DOM nodes d
 
 ## Lower-level rendering
 
-`createRenderer(options)` accepts `update(blocks, resolveElement)`, `appearance(next)` and `dispose()`. A single instance links all supplied blocks of a message. The extension uses it to leave chat prose and existing code highlighters in place.
+`createRenderer(options)` accepts `update(blocks, resolveElement)`, `appearance(next)` and `dispose()`. `hasView(id)` reports whether the renderer has a working view for that block. A single instance links all supplied blocks of a message. The extension uses it to leave chat prose and existing code highlighters in place.
 
 `createSession({onUpdate, ...options})` schedules `render(blocks)`, `dispatch({handler, payload, continuous?})` and `dispose()`. A reply contains changed views, optional choices or a fatal error. A view with `warning` and no tree means keep the previous tree and handlers for that ID, and mark the section incomplete. An updated tree without `warning` clears the notice. Use `validateTree` and a renderer with an explicit element allowlist before mapping any view to another UI system. See [security](../SECURITY.md) and the [TypeScript types](../src/core/types.ts).

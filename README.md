@@ -173,6 +173,7 @@ Use one stable ID per answer attempt. Render only the assistant’s visible answ
 
 | Need | Reference |
 | --- | --- |
+| DeepSeek Harness | `npx --no-install openblocks-ui init --framework dsh --yes` · [Setup and version requirements](INSTALL.md#deepseek-harness) |
 | Generate adapter files | `npx --no-install openblocks-ui init --skills --yes` · [Install guide](INSTALL.md) |
 | Embed, theme or extend | [React, DOM, Web Component, Markdown-it](docs/api.md) |
 | Write better answers | [Prompt profiles](prompts/) · [Components](docs/components.json) · [Protocol](docs/protocol.md) |

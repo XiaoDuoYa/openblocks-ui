@@ -85,7 +85,24 @@ await build({
   },
   define: { __GUEST__: JSON.stringify(guest) },
 })
-bundleNotices(worker.metafile, sdk.metafile)
+// DSH supplies React and its UI primitives. The CLI embeds the existing worker at generation time.
+const manifest = JSON.parse(text('src/dsh/manifest.json'))
+const host = await build({
+  ...config,
+  entryPoints: ['src/dsh/host.js'],
+  outfile: 'dist/dsh/host.js',
+  platform: 'node',
+  format: 'esm',
+})
+const client = await build({
+  ...config,
+  entryPoints: ['src/dsh/entry.jsx'],
+  outfile: 'dist/dsh/client.cjs',
+  format: 'cjs',
+  external: manifest.dsh.client.external,
+  define: { __FRAME_CSS__: define.__FRAME_CSS__ },
+})
+bundleNotices(worker.metafile, sdk.metafile, host.metafile, client.metafile)
 if (existsSync('scripts/cli.mjs')) {
   write('dist/cli.js', text('scripts/cli.mjs'))
   chmodSync('dist/cli.js', 0o755)

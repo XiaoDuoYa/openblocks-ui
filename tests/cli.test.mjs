@@ -57,3 +57,25 @@ test('CLI validates real JSX from stdin, checks interaction, distinguishes plain
   assert.equal(run('test').interaction, 'passed')
   assert.match(run('prompt --mode agent'), /INSTALL.md/)
 })
+
+test('DSH is opt-in, coexists with React and preserves edited files', (t) => {
+  const { run, root } = project(t, { react: '18' })
+  const file = join(root, 'openblocks/dsh/client.js')
+  assert.equal(run('init --yes').framework, 'react')
+  assert.equal(run('init --framework dsh').applied, false)
+  assert.ok(!existsSync(file))
+  assert.ok(run('init --framework dsh --yes').applied)
+  assert.ok(run('init --framework dsh --yes').changes.every((c) => c.action === 'unchanged'))
+  writeFileSync(file, 'local changes')
+  assert.equal(run('init --framework dsh --yes').applied, false)
+  assert.ok(run('remove --framework dsh --yes').applied)
+  assert.equal(readFileSync(file, 'utf8'), 'local changes')
+  assert.ok(!existsSync(join(root, 'openblocks/dsh/worker.js')))
+  assert.ok(existsSync(join(root, 'openblocks/Answer.jsx')))
+  if (process.platform !== 'win32') {
+    const other = project(t)
+    other.run('init --yes')
+    symlinkSync(root, join(other.root, 'openblocks/dsh'), 'dir')
+    assert.match(other.run('init --framework dsh --yes').error, /symlink/)
+  }
+})

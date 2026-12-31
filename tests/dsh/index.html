@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH fixture</title>
+<style>
+  body { --dsw-alias-bg-base: white; --dsw-alias-label-primary: #17191c; font: 14px system-ui }
+  body[data-ds-dark-theme] { --dsw-alias-bg-base: #17191c; --dsw-alias-label-primary: #f0f2f5; color-scheme: dark }
+  body { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base) }
+  pre { overflow: auto }
+</style>
+<body>
+<div id="root"></div>
+<script src="harness.js"></script>
+<script src="client.js"></script>
+</body>
+</html>

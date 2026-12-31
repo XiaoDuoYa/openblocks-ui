@@ -174,6 +174,7 @@ return <Metric label="总片数" value={2*n}/>
 
 | 目标 | 入口 |
 | --- | --- |
+| DeepSeek Harness | `npx --no-install openblocks-ui init --framework dsh --yes` · [安装与版本要求](INSTALL.md#deepseek-harness) |
 | 生成适配文件 | `npx --no-install openblocks-ui init --skills --yes` · [安装指南](INSTALL.md) |
 | 嵌入与定制 | [React、DOM、Web Component、Markdown-it](docs/api.md) |
 | 改进模型回答 | [提示词](prompts/) · [组件目录](docs/components.json) · [协议](docs/protocol.md) |

@@ -27,6 +27,21 @@ npx --no-install openblocks-ui validate openblocks/sample.md --require-block --j
 
 The first command previews. The second creates missing files, refuses conflicting files and skips identical files. Use `--framework react` or `--framework dom` to override detection. Omit `--skills` to skip `.agents/skills`. The CLI leaves your existing call sites, package configuration, other skills and credentials alone. You or your agent connect the generated helpers at the two points below. You can also import the SDK directly.
 
+## DeepSeek Harness
+
+For DSH 0.4.0-rc.2, use an SDK built from this revision or a release whose CLI help lists `dsh`. The v0.2.3 release predates this adapter. In a persistent project directory with the SDK installed, preview and generate the local bundle.
+
+```sh
+npx --no-install openblocks-ui init --framework dsh
+npx --no-install openblocks-ui init --framework dsh --yes
+```
+
+In Desktop, choose the local bundle folder `openblocks/dsh` under Plugins. For Web, run `dsh plugin --profile web add "link:$PWD/openblocks/dsh"` in a POSIX shell, then restart the profile. The bundle needs no separate npm install. Keep the directory in place while linked. The CLI never edits your DSH profile.
+
+Open an existing chat and use the **OpenBlocks** switch below the composer. Turning it off restores Markdown immediately. Harness keeps prior instructions in conversation history. Start a new session with the switch off to send a request without the guide. Disable it before opening untrusted imported history. To uninstall, remove the bundle from DSH first, then run `npx --no-install openblocks-ui remove --framework dsh --yes` with the same SDK version. Edited files are preserved.
+
+See [how the DSH adapter works](docs/dsh.md). The two manual wiring steps below are for applications that own their request and rendering code.
+
 ## 1 · Keep the request path
 
 ```ts
