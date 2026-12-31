@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OpenBlocks UI",
+    "description": "在聊天中流式渲染 OpenBlocks 交互回答；单个开关同时控制提示词与正文渲染，不改动模型、鉴权、流式传输和 Markdown。",
+    "detail": "docs/DETAIL.md"
+  }
+}

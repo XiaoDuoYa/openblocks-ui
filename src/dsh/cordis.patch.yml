@@ -1,0 +1,5 @@
+- insert:
+    - id: openblocks-ui
+      name: "@local/dsh-openblocks-ui"
+      config:
+        enabled: true

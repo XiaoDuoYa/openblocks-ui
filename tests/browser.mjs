@@ -1,3 +1,4 @@
+import { dshTest } from './dsh.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
@@ -489,6 +490,7 @@ const site = await server()
 try {
   console.log('Chromium', browser.version())
   await sdk(browser, site)
+  await dshTest(browser)
   await responsiveGroups(browser, site)
   await gallery(browser)
   await integration(browser, site)

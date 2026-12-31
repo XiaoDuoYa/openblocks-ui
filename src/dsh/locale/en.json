@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OpenBlocks UI",
+    "description": "Streaming interactive OpenBlocks answers in chat, controlled by one toggle that adds the format guide once and renders only assistant prose.",
+    "detail": "docs/DETAIL.md"
+  }
+}
